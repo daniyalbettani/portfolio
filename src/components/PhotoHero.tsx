@@ -24,7 +24,7 @@ function HeroBio({ variant }: HeroBioProps) {
       className={
         isDesktop
           ? 'flex w-full max-w-5xl flex-col items-center justify-between gap-6 text-center lg:flex-row lg:items-end lg:text-left'
-          : 'mt-5 flex flex-col items-center text-center'
+          : 'flex flex-col items-center text-center'
       }
     >
       <div>
@@ -80,6 +80,9 @@ export function PhotoHero() {
   const desktopStageRef = useRef<HTMLDivElement>(null);
   const portraitWrapRef = useRef<HTMLDivElement>(null);
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
+  const mobileStageRef = useRef<HTMLDivElement>(null);
+  const mobilePortraitRef = useRef<HTMLDivElement>(null);
+  const mobileMarqueeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -180,17 +183,50 @@ export function PhotoHero() {
       };
     });
 
-    // Mobile: simpler lightweight fade-in without mouse tracking or scroll parallax
+    // Mobile: simpler layout (no mouse 3D tilt), keeping giant marquee behind portrait & smooth scroll motion
     mm.add('(max-width: 767px)', () => {
       const ctx = gsap.context(() => {
+        gsap.from(mobilePortraitRef.current, {
+          y: 20,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power3.out',
+          clearProps: 'opacity,scale,y',
+        });
+
         gsap.from('.mobile-hero-enter', {
           y: 16,
           opacity: 0,
-          duration: 0.6,
+          duration: 0.65,
           stagger: 0.08,
+          delay: 0.1,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
         });
+
+        if (mobileMarqueeRef.current) {
+          gsap.to(mobileMarqueeRef.current, {
+            xPercent: -50,
+            duration: 20,
+            ease: 'none',
+            repeat: -1,
+            force3D: true,
+          });
+        }
+
+        if (mobilePortraitRef.current && mobileStageRef.current) {
+          gsap.to(mobilePortraitRef.current, {
+            y: 18,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: mobileStageRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          });
+        }
       }, rootRef);
 
       return () => ctx.revert();
@@ -208,7 +244,7 @@ export function PhotoHero() {
       {/* ==================== DESKTOP VERSION ==================== */}
       <div
         ref={desktopStageRef}
-        className="relative hidden min-h-[calc(100vh-4rem)] flex-col justify-end md:flex"
+        className="relative hidden min-h-[calc(100svh-4rem)] flex-col justify-end md:flex"
       >
         {/* Studio radial emerald backdrop glow behind portrait */}
         <div
@@ -264,31 +300,59 @@ export function PhotoHero() {
       </div>
 
       {/* ==================== SIMPLER MOBILE VERSION ==================== */}
-      <div className="relative mx-auto flex max-w-xl flex-col items-center px-6 pt-10 pb-12 text-center md:hidden">
+      <div
+        ref={mobileStageRef}
+        className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-end pt-6 pb-10 md:hidden"
+      >
+        {/* Subtle emerald backdrop glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-16 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-accent/20 blur-[80px]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(16,185,129,0.24)_0%,rgba(16,185,129,0.06)_45%,rgba(13,13,13,0)_75%)]"
         />
 
-        <div className="mobile-hero-enter relative h-64 w-52 overflow-hidden">
-          <picture>
-            <source srcSet="/me.webp" type="image/webp" />
-            <img
-              src="/me.png"
-              alt={cvData.name}
-              width={600}
-              height={768}
-              decoding="async"
-              className="h-full w-full object-contain object-bottom brightness-95 contrast-105"
-            />
-          </picture>
+        {/* Scrolling background text behind the mobile portrait */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[38%] right-0 left-0 z-0 -translate-y-1/2 overflow-hidden select-none"
+        >
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg via-bg/70 to-transparent"
-          />
+            ref={mobileMarqueeRef}
+            className="flex w-max whitespace-nowrap text-6xl font-bold leading-none tracking-tight text-text/85 uppercase"
+          >
+            <span>{MARQUEE_TEXT}</span>
+            <span>{MARQUEE_TEXT}</span>
+          </div>
         </div>
 
-        <HeroBio variant="mobile" />
+        {/* Cutout portrait (z-10) */}
+        <div className="pointer-events-none relative z-10 mx-auto flex flex-1 items-end justify-center px-6">
+          <div
+            ref={mobilePortraitRef}
+            className="relative w-64 aspect-[600/768] sm:w-72"
+          >
+            <picture>
+              <source srcSet="/me.webp" type="image/webp" />
+              <img
+                src="/me.png"
+                alt={cvData.name}
+                width={600}
+                height={768}
+                decoding="async"
+                className="h-full w-full object-contain object-bottom brightness-95 contrast-105 drop-shadow-[0_16px_32px_rgba(0,0,0,0.85)]"
+              />
+            </picture>
+          </div>
+        </div>
+
+        {/* Bottom dissolve + Name, Title & Buttons */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-44 bg-gradient-to-t from-bg via-bg/85 to-transparent"
+        />
+
+        <div className="relative z-30 mx-auto -mt-8 w-full max-w-xl px-6">
+          <HeroBio variant="mobile" />
+        </div>
       </div>
     </section>
   );

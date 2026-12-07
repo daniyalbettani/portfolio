@@ -21,7 +21,7 @@ export function SkillsSection() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: row,
-            start: 'top 86%',
+            start: 'top 92%',
             once: true,
           },
         });

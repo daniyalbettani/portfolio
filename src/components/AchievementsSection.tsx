@@ -24,7 +24,7 @@ export function AchievementsSection() {
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 84%',
+          start: 'top 92%',
           once: true,
         },
       });

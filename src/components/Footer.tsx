@@ -93,7 +93,7 @@ export function Footer() {
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '#contact',
-          start: 'top 85%',
+          start: 'top 92%',
           once: true,
         },
       });

@@ -25,7 +25,7 @@ export function JourneySection() {
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: step,
-            start: 'top 86%',
+            start: 'top 92%',
             once: true,
           },
         });

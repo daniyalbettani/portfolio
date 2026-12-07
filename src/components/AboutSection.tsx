@@ -20,13 +20,13 @@ export function AboutSection() {
       gsap.from('.about-header-reveal', {
         y: 28,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.65,
         stagger: 0.1,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 82%',
+          start: 'top 92%',
           once: true,
         },
       });
@@ -34,7 +34,7 @@ export function AboutSection() {
       // Words appear progressively as the user scrolls through the About section
       gsap.fromTo(
         '.about-word',
-        { opacity: 0.14, y: 8 },
+        { opacity: 0.16, y: 8 },
         {
           opacity: 1,
           y: 0,
@@ -42,9 +42,9 @@ export function AboutSection() {
           ease: 'none',
           scrollTrigger: {
             trigger: '.about-summary-wrap',
-            start: 'top 82%',
-            end: 'bottom 55%',
-            scrub: 0.6,
+            start: 'top 88%',
+            end: 'center 52%',
+            scrub: 0.5,
           },
         },
       );

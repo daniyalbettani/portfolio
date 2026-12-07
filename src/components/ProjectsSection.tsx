@@ -106,7 +106,7 @@ export function ProjectsSection() {
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: card,
-            start: 'top 84%',
+            start: 'top 92%',
             once: true,
           },
         });
