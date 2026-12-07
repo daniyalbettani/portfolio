@@ -183,11 +183,11 @@ export function PhotoHero() {
       };
     });
 
-    // Mobile: simpler layout (no mouse 3D tilt), keeping giant marquee behind portrait & smooth scroll motion
+    // Mobile: compact top-balanced layout with giant marquee behind portrait & smooth scroll motion
     mm.add('(max-width: 767px)', () => {
       const ctx = gsap.context(() => {
         gsap.from(mobilePortraitRef.current, {
-          y: 20,
+          y: 18,
           scale: 0.96,
           opacity: 0,
           duration: 0.75,
@@ -217,7 +217,7 @@ export function PhotoHero() {
 
         if (mobilePortraitRef.current && mobileStageRef.current) {
           gsap.to(mobilePortraitRef.current, {
-            y: 18,
+            y: 16,
             ease: 'none',
             scrollTrigger: {
               trigger: mobileStageRef.current,
@@ -244,34 +244,94 @@ export function PhotoHero() {
       {/* ==================== DESKTOP VERSION ==================== */}
       <div
         ref={desktopStageRef}
-        className="relative hidden min-h-[calc(100svh-4rem)] flex-col justify-end md:flex"
+        className="relative hidden min-h-[min(calc(100svh-4rem),820px)] flex-col justify-center pt-6 pb-8 md:flex"
       >
         {/* Studio radial emerald backdrop glow behind portrait */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(16,185,129,0.28)_0%,rgba(16,185,129,0.08)_42%,rgba(13,13,13,0)_72%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(16,185,129,0.28)_0%,rgba(16,185,129,0.08)_42%,rgba(13,13,13,0)_72%)]"
         />
 
-        {/* Giant white scrolling text passing BEHIND the cutout portrait (z-0) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[44%] right-0 left-0 z-0 -translate-y-1/2 overflow-hidden select-none"
-        >
+        {/* Portrait stage with scrolling text anchored directly behind head/shoulders */}
+        <div className="relative flex w-full items-end justify-center">
+          {/* Giant white scrolling text passing BEHIND the cutout portrait (z-0) */}
           <div
-            ref={marqueeTrackRef}
-            className="flex w-max whitespace-nowrap text-[7.5rem] font-bold leading-none tracking-tight text-text/90 uppercase lg:text-[10.5rem] xl:text-[12.5rem]"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[58%] right-0 left-0 z-0 -translate-y-1/2 overflow-hidden select-none"
           >
-            <span>{MARQUEE_TEXT}</span>
-            <span>{MARQUEE_TEXT}</span>
+            <div
+              ref={marqueeTrackRef}
+              className="flex w-max whitespace-nowrap text-[7.5rem] font-bold leading-none tracking-tight text-text/90 uppercase lg:text-[10.5rem] xl:text-[12.5rem]"
+            >
+              <span>{MARQUEE_TEXT}</span>
+              <span>{MARQUEE_TEXT}</span>
+            </div>
+          </div>
+
+          {/* Big Centered Cutout Portrait (z-10) */}
+          <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-5xl items-end justify-center px-6">
+            <div className="[perspective:1100px]">
+              <div
+                ref={portraitWrapRef}
+                className="relative mx-auto aspect-[600/768] w-[370px] [transform-style:preserve-3d] lg:w-[430px] xl:w-[470px]"
+              >
+                <picture>
+                  <source srcSet="/me.webp" type="image/webp" />
+                  <img
+                    src="/me.png"
+                    alt={cvData.name}
+                    width={600}
+                    height={768}
+                    decoding="async"
+                    className="h-full w-full object-contain object-bottom brightness-95 contrast-105 [mask-image:radial-gradient(ellipse_92%_90%_at_50%_42%,black_62%,transparent_100%)] drop-shadow-[0_24px_45px_rgba(0,0,0,0.85)]"
+                  />
+                </picture>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Big Centered Cutout Portrait (z-10) */}
-        <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-end justify-center px-6 pt-6">
-          <div className="[perspective:1100px]">
+        {/* Smooth dark bottom dissolve + Large Name, Title & Buttons (z-30) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-48 bg-gradient-to-t from-bg via-bg/85 to-transparent"
+        />
+
+        <div className="relative z-30 mx-auto -mt-12 w-full max-w-5xl px-6 lg:-mt-16">
+          <HeroBio variant="desktop" />
+        </div>
+      </div>
+
+      {/* ==================== COMPACT MOBILE VERSION ==================== */}
+      <div
+        ref={mobileStageRef}
+        className="relative flex flex-col items-center pt-4 pb-10 md:hidden"
+      >
+        {/* Studio emerald backdrop glow centered on portrait */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_32%,rgba(16,185,129,0.26)_0%,rgba(16,185,129,0.07)_44%,rgba(13,13,13,0)_74%)]"
+        />
+
+        {/* Portrait stage with scrolling text anchored directly behind neck/shoulders */}
+        <div className="relative flex w-full items-end justify-center">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[62%] right-0 left-0 z-0 -translate-y-1/2 overflow-hidden select-none"
+          >
             <div
-              ref={portraitWrapRef}
-              className="relative mx-auto aspect-[600/768] w-[370px] [transform-style:preserve-3d] lg:w-[440px] xl:w-[490px]"
+              ref={mobileMarqueeRef}
+              className="flex w-max whitespace-nowrap text-6xl font-bold leading-none tracking-tight text-text/90 uppercase"
+            >
+              <span>{MARQUEE_TEXT}</span>
+              <span>{MARQUEE_TEXT}</span>
+            </div>
+          </div>
+
+          <div className="pointer-events-none relative z-10 mx-auto flex items-end justify-center px-6">
+            <div
+              ref={mobilePortraitRef}
+              className="relative aspect-[600/768] w-[76vw] max-w-[320px]"
             >
               <picture>
                 <source srcSet="/me.webp" type="image/webp" />
@@ -281,76 +341,20 @@ export function PhotoHero() {
                   width={600}
                   height={768}
                   decoding="async"
-                  className="h-full w-full object-contain object-bottom brightness-95 contrast-105 drop-shadow-[0_24px_45px_rgba(0,0,0,0.85)]"
+                  className="h-full w-full object-contain object-bottom brightness-95 contrast-105 [mask-image:radial-gradient(ellipse_90%_88%_at_50%_42%,black_60%,transparent_100%)] drop-shadow-[0_16px_32px_rgba(0,0,0,0.85)]"
                 />
               </picture>
             </div>
           </div>
         </div>
 
-        {/* Smooth dark bottom dissolve + Large Name, Title & Buttons (z-30) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-56 bg-gradient-to-t from-bg via-bg/85 to-transparent"
-        />
-
-        <div className="relative z-30 mx-auto -mt-12 w-full max-w-5xl px-6 pb-8 lg:-mt-16">
-          <HeroBio variant="desktop" />
-        </div>
-      </div>
-
-      {/* ==================== SIMPLER MOBILE VERSION ==================== */}
-      <div
-        ref={mobileStageRef}
-        className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-end pt-6 pb-10 md:hidden"
-      >
-        {/* Subtle emerald backdrop glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(16,185,129,0.24)_0%,rgba(16,185,129,0.06)_45%,rgba(13,13,13,0)_75%)]"
-        />
-
-        {/* Scrolling background text behind the mobile portrait */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[38%] right-0 left-0 z-0 -translate-y-1/2 overflow-hidden select-none"
-        >
-          <div
-            ref={mobileMarqueeRef}
-            className="flex w-max whitespace-nowrap text-6xl font-bold leading-none tracking-tight text-text/85 uppercase"
-          >
-            <span>{MARQUEE_TEXT}</span>
-            <span>{MARQUEE_TEXT}</span>
-          </div>
-        </div>
-
-        {/* Cutout portrait (z-10) */}
-        <div className="pointer-events-none relative z-10 mx-auto flex flex-1 items-end justify-center px-6">
-          <div
-            ref={mobilePortraitRef}
-            className="relative w-64 aspect-[600/768] sm:w-72"
-          >
-            <picture>
-              <source srcSet="/me.webp" type="image/webp" />
-              <img
-                src="/me.png"
-                alt={cvData.name}
-                width={600}
-                height={768}
-                decoding="async"
-                className="h-full w-full object-contain object-bottom brightness-95 contrast-105 drop-shadow-[0_16px_32px_rgba(0,0,0,0.85)]"
-              />
-            </picture>
-          </div>
-        </div>
-
         {/* Bottom dissolve + Name, Title & Buttons */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-44 bg-gradient-to-t from-bg via-bg/85 to-transparent"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-44 bg-gradient-to-t from-bg via-bg/90 to-transparent"
         />
 
-        <div className="relative z-30 mx-auto -mt-8 w-full max-w-xl px-6">
+        <div className="relative z-30 mx-auto -mt-12 w-full max-w-xl px-6">
           <HeroBio variant="mobile" />
         </div>
       </div>
