@@ -6,6 +6,7 @@ import { ArrowUpRight, Check, Copy, Mail, MapPin, Phone } from 'lucide-react';
 import { cvData } from '../data/cv';
 import { toExternalUrl } from '../utils/links';
 import { prefersReducedMotion } from '../utils/motion';
+import { scrollToSection, siteNavLinks } from '../utils/navigation';
 import { GitHubIcon, LinkedInIcon } from './SocialIcons';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -230,12 +231,27 @@ export function Footer() {
             })}
           </div>
 
-          <div className="footer-reveal mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8 text-xs text-muted">
-            <p className="font-mono text-text">{cvData.name}</p>
-            <p className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-accent" />
-              {cvData.location}
-            </p>
+          <div className="footer-reveal mt-14 flex flex-col gap-6 border-t border-border pt-8 text-xs text-muted md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {siteNavLinks.map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => scrollToSection(e, link.id)}
+                  className="inline-flex min-h-[44px] items-center text-xs text-muted transition-colors hover:text-accent md:min-h-0"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 md:justify-end">
+              <p className="font-mono text-text">{cvData.name}</p>
+              <p className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-accent" />
+                {cvData.location}
+              </p>
+            </div>
           </div>
         </div>
       </footer>

@@ -62,7 +62,7 @@ export function CertificationsSection() {
             type="button"
             onClick={() => scrollTrack('left')}
             aria-label="Scroll certifications left"
-            className="rounded-lg border border-border bg-surface p-2.5 text-muted transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted transition-colors hover:border-accent hover:text-accent"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -70,7 +70,7 @@ export function CertificationsSection() {
             type="button"
             onClick={() => scrollTrack('right')}
             aria-label="Scroll certifications right"
-            className="rounded-lg border border-border bg-surface p-2.5 text-muted transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted transition-colors hover:border-accent hover:text-accent"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

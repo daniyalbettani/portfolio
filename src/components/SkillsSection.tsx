@@ -58,9 +58,9 @@ export function SkillsSection() {
     <section
       id="skills"
       ref={sectionRef}
-      className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
+      className="mx-auto max-w-5xl border-t border-border px-4 py-16 sm:px-6 sm:py-24"
     >
-      <SectionHeading label="02 / Skills" title="Skills & Expertise" />
+      <SectionHeading label="03 / Skills" title="Skills & Expertise" />
 
       <div className="divide-y divide-border border-y border-border">
         {cvData.skills.map((group, index) => {

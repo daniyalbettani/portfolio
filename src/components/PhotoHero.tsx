@@ -55,7 +55,7 @@ function HeroBio({ variant }: HeroBioProps) {
       >
         <a
           href="#projects"
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
         >
           View Projects
           <ArrowDownRight className="h-4 w-4" />
@@ -65,7 +65,7 @@ function HeroBio({ variant }: HeroBioProps) {
           href={toExternalUrl(cvData.github)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface/90 px-5 py-2.5 text-sm font-medium text-text backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface/90 px-5 py-2.5 text-sm font-medium text-text backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
         >
           <GitHubIcon className="h-4 w-4" />
           GitHub

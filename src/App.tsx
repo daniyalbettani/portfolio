@@ -17,8 +17,14 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export function App() {
   useEffect(() => {
     const refreshTriggers = () => ScrollTrigger.refresh();
+    const rafId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     window.addEventListener('load', refreshTriggers);
-    return () => window.removeEventListener('load', refreshTriggers);
+    document.fonts?.ready.then(refreshTriggers);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('load', refreshTriggers);
+    };
   }, []);
 
   return (
@@ -27,8 +33,8 @@ export function App() {
       <main>
         <PhotoHero />
         <AboutSection />
-        <SkillsSection />
         <ProjectsSection />
+        <SkillsSection />
         <JourneySection />
         <AchievementsSection />
         <CertificationsSection />

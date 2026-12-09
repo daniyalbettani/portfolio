@@ -5,13 +5,27 @@ export interface EducationItem {
   period: string;
 }
 
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
 export interface ProjectItem {
   title: string;
   description: string;
+  /** Detailed overview shown inside the full-screen project viewer */
+  overview?: string;
+  /** Key feature bullets shown inside the project viewer */
+  features?: string[];
+  /** Step-by-step flow shown inside the project viewer */
+  howItWorks?: string[];
   techStack: string[];
   highlights: string[];
-  /** Optional screenshot path inside public/ (e.g. "/voice-agent.png") */
-  image?: string;
+  /** Optional cover image shown on the project card */
+  coverImage?: ProjectImage;
+  /** Optional gallery images opened when clicking the project card */
+  gallery?: ProjectImage[];
   /** Optional GitHub repository URL for this specific project */
   githubUrl?: string;
   /** Optional live demo URL for this project */
@@ -50,7 +64,7 @@ export interface CVData {
  */
 export const cvData: CVData = {
   name: 'Daniyal Aziz',
-  title: 'Computer Science Student | Full Stack Developer',
+  title: 'Software Engineer | Full Stack Developer',
   email: 'bhittanidaniyal@gmail.com',
   linkedin: 'linkedin.com/in/daniyal-aziz-43a483281',
   github: 'github.com/daniyalbettani',
@@ -71,6 +85,13 @@ export const cvData: CVData = {
       title: 'Conversational AI Agent for Voice-Based Restaurant Ordering',
       description:
         'Architected a full-stack, voice-driven ordering system enabling customers to place restaurant orders through real-time speech interaction in Urdu and English.',
+      overview:
+        'Architected a full-stack, voice-driven ordering system enabling customers to place restaurant orders through real-time speech interaction in Urdu and English.',
+      features: [
+        'Implemented bidirectional WebSocket communication using Socket.io to handle instant audio streaming, live state synchronization, and real-time user feedback.',
+        'Designed modular RESTful APIs with Express.js and Mongoose schemas to handle order lifecycles, JWT authentication, and structured database management.',
+        'Built a responsive frontend in React.js and Tailwind CSS equipped with dynamic cart management, live order tracking, and an admin management dashboard.',
+      ],
       techStack: [
         'Node.js',
         'Express.js',
@@ -84,10 +105,78 @@ export const cvData: CVData = {
         'Designed modular RESTful APIs with Express.js and Mongoose schemas to handle order lifecycles, JWT authentication, and structured database management.',
         'Built a responsive frontend in React.js and Tailwind CSS equipped with dynamic cart management, live order tracking, and an admin management dashboard.',
       ],
-      // Add your project screenshot & URLs here whenever ready:
-      // image: '/project-1.png',
-      // githubUrl: 'https://github.com/daniyalbettani/your-repo',
-      // liveUrl: 'https://your-live-demo.com',
+    },
+    {
+      title: 'AI Interview Practice',
+      description:
+        'A full stack app where users practice mock interviews. The AI asks 5 questions for a chosen role and level, scores each answer out of 10, and gives feedback and a final summary. Users can answer by typing or by speaking.',
+      overview:
+        'A full stack app where users practice mock interviews. The AI asks 5 questions for a chosen role and level, scores each answer out of 10, and gives feedback and a final summary.',
+      features: [
+        'Choose a role and level (Beginner or Intermediate)',
+        '5 AI-generated interview questions per interview',
+        'Each answer scored out of 10 with short feedback',
+        'Final result with a total score out of 50 and an AI summary',
+        'Answer by typing or by speaking (voice input), and questions can be read aloud',
+        'Secure login with JWT, and an interview history where unfinished interviews can be continued',
+      ],
+      howItWorks: [
+        'Pick a role and level',
+        'Answer 5 questions',
+        'Get a score and feedback for each answer',
+        'See your total score and summary',
+      ],
+      techStack: [
+        'React',
+        'TypeScript',
+        'Node.js',
+        'Express',
+        'MongoDB Atlas',
+        'Gemini API',
+        'JWT',
+        'Web Speech API',
+      ],
+      highlights: [],
+      coverImage: {
+        src: '/practice-5.jpeg',
+        alt: 'Interview results page with total score, AI summary, and question feedback',
+        caption:
+          'Final interview results showing total score out of 50, AI summary, and per-question feedback.',
+      },
+      gallery: [
+        {
+          src: '/practice-5.jpeg',
+          alt: 'Interview results page with total score, AI summary, and question feedback',
+          caption:
+            'Final interview results showing total score out of 50, AI summary, and per-question feedback.',
+        },
+        {
+          src: '/practice-1.jpeg',
+          alt: 'Login page for AI Interview Practice',
+          caption:
+            'Login screen where users sign in securely with email and password.',
+        },
+        {
+          src: '/practice-2.png',
+          alt: 'Dashboard page for choosing target role and experience level',
+          caption:
+            'Dashboard for selecting a target role and experience level to start a 5-question interview.',
+        },
+        {
+          src: '/practice-3.jpeg',
+          alt: 'Mock interview question screen with type and speak answer controls',
+          caption:
+            'Active interview question view with voice playback, microphone input, and text answer box.',
+        },
+        {
+          src: '/practice-4.jpeg',
+          alt: 'Interview history page showing past interviews and scores',
+          caption:
+            'Interview history listing completed and in-progress sessions with dates and scores.',
+        },
+      ],
+      liveUrl: 'https://ai-interview-practice-nine.vercel.app/',
+      githubUrl: 'https://github.com/daniyalbettani/ai-interview-practice',
     },
   ],
   achievements: [
