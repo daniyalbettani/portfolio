@@ -8,27 +8,26 @@ export interface EducationItem {
 export interface ProjectImage {
   src: string;
   alt: string;
-  caption: string;
+  width: number;
+  height: number;
 }
 
 export interface ProjectItem {
-  title: string;
-  description: string;
-  /** Detailed overview shown inside the full-screen project viewer */
-  overview?: string;
-  /** Key feature bullets shown inside the project viewer */
-  features?: string[];
-  /** Step-by-step flow shown inside the project viewer */
-  howItWorks?: string[];
-  techStack: string[];
-  highlights: string[];
-  /** Optional cover image shown on the project card */
-  coverImage?: ProjectImage;
-  /** Optional gallery images opened when clicking the project card */
-  gallery?: ProjectImage[];
-  /** Optional GitHub repository URL for this specific project */
+  slug: string;
+  listTitle: string;
+  fullTitle: string;
+  meta: {
+    role: string;
+    type: string;
+    focus: string;
+    year: string;
+  };
+  overview: string;
+  details: string[];
+  tech: string[];
+  cardImage: ProjectImage;
+  gallery: ProjectImage[];
   githubUrl?: string;
-  /** Optional live demo URL for this project */
   liveUrl?: string;
 }
 
@@ -42,7 +41,16 @@ export interface CertificationItem {
   description: string;
 }
 
+export interface OpeningContent {
+  name: string;
+  headlineLines: [string, string, string];
+  talkLabel: string;
+  menuLabel: string;
+  menuItems: { label: string; id: string }[];
+}
+
 export interface CVData {
+  opening: OpeningContent;
   name: string;
   title: string;
   email: string;
@@ -63,6 +71,19 @@ export interface CVData {
  * Saving this file automatically updates the website.
  */
 export const cvData: CVData = {
+  opening: {
+    name: 'Daniyal Aziz.',
+    headlineLines: ['Full Stack', '& Software', 'Engineer'],
+    talkLabel: "Let's talk",
+    menuLabel: 'Menu',
+    menuItems: [
+      { label: 'Home', id: 'home' },
+      { label: 'About', id: 'about' },
+      { label: 'Projects', id: 'projects' },
+      { label: 'Skills', id: 'skills' },
+      { label: 'Contact', id: 'contact' },
+    ],
+  },
   name: 'Daniyal Aziz',
   title: 'Software Engineer | Full Stack Developer',
   email: 'bhittanidaniyal@gmail.com',
@@ -82,19 +103,23 @@ export const cvData: CVData = {
   ],
   projects: [
     {
-      title: 'AI Agent for Voice-Based Restaurant Ordering',
-      description:
-        'A full-stack, voice-driven ordering system where customers place restaurant orders through real-time speech in Urdu and English.',
+      slug: 'voice-restaurant-ordering',
+      listTitle: 'VOICE AGENT',
+      fullTitle: 'AI Agent for Voice-Based Restaurant Ordering',
+      meta: {
+        role: 'Full stack developer',
+        type: 'Full stack web app',
+        focus: 'Real-time voice',
+        year: '',
+      },
       overview:
         'Architected a full-stack, voice-driven ordering system enabling customers to place restaurant orders through real-time speech interaction in Urdu and English.',
-      features: [
-        'Real-time voice ordering in Urdu and English',
-        'Two-way WebSocket communication with Socket.io for instant audio streaming, live state updates and real-time user feedback',
-        'Modular REST APIs with Express.js and Mongoose schemas for the order lifecycle, JWT authentication and structured database management',
-        'Responsive React.js and Tailwind CSS frontend with dynamic cart management, live order tracking and an admin management dashboard',
+      details: [
+        'Implemented bidirectional WebSocket communication using Socket.io for instant audio streaming, live state synchronization and real-time user feedback.',
+        'Designed modular RESTful APIs with Express.js and Mongoose schemas to handle order lifecycles, JWT authentication and structured database management.',
+        'Built a responsive frontend in React.js and Tailwind CSS with dynamic cart management, live order tracking and an admin management dashboard.',
       ],
-      howItWorks: [],
-      techStack: [
+      tech: [
         'Node.js',
         'Express.js',
         'Socket.io',
@@ -103,63 +128,61 @@ export const cvData: CVData = {
         'Tailwind CSS',
         'JWT',
       ],
-      highlights: [],
-      coverImage: {
-        src: '/restaurant-2.png',
-        alt: 'Voice order screen with language options and microphone button',
-        caption:
-          'Voice ordering screen with language choices and a microphone control.',
+      cardImage: {
+        src: '/restaurant-1.jpeg',
+        alt: 'VoiceBite AI landing page with its voice-ordering feature',
+        width: 1901,
+        height: 869,
       },
       gallery: [
         {
           src: '/restaurant-1.jpeg',
           alt: 'VoiceBite AI home page',
-          caption:
-            'Home page introducing VoiceBite AI and its voice-ordering feature.',
+          width: 1901,
+          height: 869,
         },
         {
           src: '/restaurant-2.png',
           alt: 'Voice ordering screen with language options',
-          caption:
-            'Voice ordering screen with language choices and a microphone control.',
+          width: 1906,
+          height: 844,
         },
         {
           src: '/restaurant-3.png',
           alt: 'Restaurant menu with food items and categories',
-          caption:
-            'Menu page showing food categories and available items.',
+          width: 1913,
+          height: 838,
         },
         {
           src: '/restaurant-4.png',
           alt: 'Restaurant admin dashboard with order statistics',
-          caption:
-            'Admin dashboard showing order counts, statuses, and management controls.',
+          width: 1912,
+          height: 834,
         },
       ],
       liveUrl: 'https://voice-restaurant-ai.vercel.app/',
       githubUrl: 'https://github.com/daniyalbettani/voice-restaurant-ai',
     },
     {
-      title: 'AI Interview Practice',
-      description:
-        'A full stack app where users practice mock interviews. The AI asks 5 questions for a chosen role and level, scores each answer out of 10, and gives feedback and a final summary. Users can answer by typing or by speaking.',
+      slug: 'ai-interview-practice',
+      listTitle: 'AI INTERVIEW',
+      fullTitle: 'AI Interview Practice',
+      meta: {
+        role: 'Full stack developer',
+        type: 'Full stack web app',
+        focus: 'AI and voice',
+        year: '2026',
+      },
       overview:
-        'A full stack app where users practice mock interviews. The AI asks 5 questions for a chosen role and level, scores each answer out of 10, and gives feedback and a final summary.',
-      features: [
-        'Choose a role and level (Beginner or Intermediate)',
-        '5 AI-generated interview questions per interview',
-        'Each answer scored out of 10 with short feedback',
-        'Final result with a total score out of 50 and an AI summary',
-        'Answer by typing or by speaking (voice input), and questions can be read aloud',
-        'Secure login with JWT, and an interview history where unfinished interviews can be continued',
+        'A full stack app where users practice mock interviews. The AI asks 5 questions for a chosen role and level, scores each answer out of 10, and gives feedback and a final summary. Users can answer by typing or by speaking.',
+      details: [
+        'Choose a role and level (Beginner or Intermediate).',
+        '5 AI-generated interview questions per interview, each answer scored out of 10 with short feedback.',
+        'Final result with a total score out of 50 and an AI summary.',
+        'Answer by typing or by speaking (voice input), and questions can be read aloud.',
+        'Secure login with JWT, and an interview history where unfinished interviews can be continued.',
       ],
-      howItWorks: [
-        'Pick a role and level',
-        'Answer 5 questions',
-        'Get a score and feedback for each answer',
-        'See your total score and summary',
-      ],
-      techStack: [
+      tech: [
         'React',
         'TypeScript',
         'Node.js',
@@ -169,43 +192,42 @@ export const cvData: CVData = {
         'JWT',
         'Web Speech API',
       ],
-      highlights: [],
-      coverImage: {
+      cardImage: {
         src: '/practice-5.jpeg',
         alt: 'Interview results page with total score, AI summary, and question feedback',
-        caption:
-          'Final interview results showing total score out of 50, AI summary, and per-question feedback.',
+        width: 1884,
+        height: 838,
       },
       gallery: [
         {
           src: '/practice-5.jpeg',
           alt: 'Interview results page with total score, AI summary, and question feedback',
-          caption:
-            'Final interview results showing total score out of 50, AI summary, and per-question feedback.',
+          width: 1884,
+          height: 838,
         },
         {
           src: '/practice-1.jpeg',
           alt: 'Login page for AI Interview Practice',
-          caption:
-            'Login screen where users sign in securely with email and password.',
+          width: 1906,
+          height: 841,
         },
         {
           src: '/practice-2.png',
           alt: 'Dashboard page for choosing target role and experience level',
-          caption:
-            'Dashboard for selecting a target role and experience level to start a 5-question interview.',
+          width: 1920,
+          height: 1020,
         },
         {
           src: '/practice-3.jpeg',
           alt: 'Mock interview question screen with type and speak answer controls',
-          caption:
-            'Active interview question view with voice playback, microphone input, and text answer box.',
+          width: 1907,
+          height: 841,
         },
         {
           src: '/practice-4.jpeg',
           alt: 'Interview history page showing past interviews and scores',
-          caption:
-            'Interview history listing completed and in-progress sessions with dates and scores.',
+          width: 1869,
+          height: 956,
         },
       ],
       liveUrl: 'https://ai-interview-practice-nine.vercel.app/',

@@ -1,0 +1,127 @@
+import {
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
+import type { PropsWithChildren } from 'react';
+import gsap from 'gsap';
+import Lenis from 'lenis';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from './motion';
+import {
+  SiteMotionContext,
+  type PointerPosition,
+  type PointerSubscriber,
+  type SiteMotionValue,
+} from './SiteMotionContext';
+
+export function SiteMotionProvider({ children }: PropsWithChildren) {
+  const pointer = useRef<PointerPosition>({ x: 0, y: 0, inside: false });
+  const subscribers = useRef(new Set<PointerSubscriber>());
+  const lenisRef = useRef<Lenis | null>(null);
+  const scrollPaused = useRef(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    const lenis = new Lenis({ duration: 1.2 });
+    lenisRef.current = lenis;
+    if (scrollPaused.current) lenis.stop();
+    const runLenisFrame = (time: number) => lenis.raf(time * 1000);
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(runLenisFrame);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      lenis.off('scroll', ScrollTrigger.update);
+      gsap.ticker.remove(runLenisFrame);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    let frameId = 0;
+
+    const notifySubscribers = () => {
+      frameId = 0;
+      subscribers.current.forEach((subscriber) =>
+        subscriber(pointer.current),
+      );
+    };
+
+    const scheduleNotification = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(notifySubscribers);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      pointer.current.x = event.clientX;
+      pointer.current.y = event.clientY;
+      pointer.current.inside = true;
+      scheduleNotification();
+    };
+
+    const handlePointerOut = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.relatedTarget !== null) return;
+      pointer.current.inside = false;
+      scheduleNotification();
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, {
+      passive: true,
+    });
+    window.addEventListener('pointerout', handlePointerOut);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerout', handlePointerOut);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  const value = useMemo<SiteMotionValue>(
+    () => ({
+      pointer,
+      subscribe: (subscriber) => {
+        subscribers.current.add(subscriber);
+        return () => subscribers.current.delete(subscriber);
+      },
+      scrollTo: (target) => {
+        if (typeof target === 'number') {
+          if (prefersReducedMotion() || !lenisRef.current) {
+            window.scrollTo({ top: target, behavior: 'instant' });
+          } else {
+            lenisRef.current.scrollTo(target, { immediate: true });
+          }
+          return;
+        }
+
+        const element =
+          typeof target === 'string'
+            ? document.querySelector<HTMLElement>(target)
+            : target;
+        if (!element) return;
+        if (prefersReducedMotion() || !lenisRef.current) {
+          element.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+          });
+          return;
+        }
+        lenisRef.current.scrollTo(element);
+      },
+      pauseScroll: (paused) => {
+        scrollPaused.current = paused;
+        if (paused) lenisRef.current?.stop();
+        else lenisRef.current?.start();
+      },
+    }),
+    [],
+  );
+
+  return (
+    <SiteMotionContext.Provider value={value}>
+      {children}
+    </SiteMotionContext.Provider>
+  );
+}

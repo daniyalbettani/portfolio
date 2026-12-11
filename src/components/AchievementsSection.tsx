@@ -36,6 +36,7 @@ export function AchievementsSection() {
   return (
     <section
       id="achievements"
+      data-theme="dark"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
     >
@@ -48,7 +49,7 @@ export function AchievementsSection() {
           return (
             <li
               key={achievement}
-              className="award-row group relative flex flex-col gap-4 px-4 py-7 transition-all duration-300 hover:bg-surface sm:flex-row sm:items-center sm:justify-between sm:px-6"
+              className="award-row group relative flex flex-col gap-4 px-4 py-7 hover:bg-surface sm:flex-row sm:items-center sm:justify-between sm:px-6"
             >
               {/* Accent left indicator on hover */}
               <span
@@ -57,16 +58,16 @@ export function AchievementsSection() {
               />
 
               <div className="flex items-start gap-4 sm:items-center">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-bg text-muted transition-colors duration-300 group-hover:border-accent group-hover:bg-accent/10 group-hover:text-accent sm:mt-0">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-bg text-muted group-hover:border-accent group-hover:bg-accent/10 group-hover:text-accent sm:mt-0">
                   <Award className="h-4 w-4" />
                 </div>
 
-                <p className="text-base leading-relaxed font-medium text-text transition-transform duration-300 group-hover:translate-x-1 sm:text-lg">
+                <p                 className="text-base leading-relaxed font-medium text-text transition-transform duration-300 group-hover:translate-x-1 sm:text-lg">
                   {achievement}
                 </p>
               </div>
 
-              <span className="shrink-0 self-start font-mono text-xs uppercase tracking-widest text-muted transition-colors duration-300 group-hover:text-accent sm:self-center">
+              <span className="shrink-0 self-start font-mono text-xs uppercase tracking-widest text-muted group-hover:text-accent sm:self-center">
                 Award {itemNumber}
               </span>
             </li>

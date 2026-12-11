@@ -5,6 +5,7 @@ import { ArrowDownRight } from 'lucide-react';
 import { cvData } from '../data/cv';
 import { toExternalUrl } from '../utils/links';
 import { prefersReducedMotion } from '../utils/motion';
+import { useSiteMotion } from '../utils/useSiteMotion';
 import { GitHubIcon } from './SocialIcons';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,6 +17,7 @@ interface HeroBioProps {
 }
 
 function HeroBio({ variant }: HeroBioProps) {
+  const { scrollTo } = useSiteMotion();
   const isDesktop = variant === 'desktop';
   const animClass = isDesktop ? 'photo-hero-enter' : 'mobile-hero-enter';
 
@@ -28,7 +30,7 @@ function HeroBio({ variant }: HeroBioProps) {
       }
     >
       <div>
-        <h1
+        <h2
           className={`${animClass} font-bold leading-none tracking-tight text-text ${
             isDesktop
               ? 'text-5xl lg:text-7xl xl:text-[5.25rem]'
@@ -37,7 +39,7 @@ function HeroBio({ variant }: HeroBioProps) {
         >
           {cvData.name}
           <span className="text-accent">.</span>
-        </h1>
+        </h2>
 
         <p
           className={`${animClass} mt-2.5 font-mono font-medium tracking-wide text-accent ${
@@ -55,6 +57,15 @@ function HeroBio({ variant }: HeroBioProps) {
       >
         <a
           href="#projects"
+          onClick={(event) => {
+            event.preventDefault();
+            scrollTo('#projects');
+            window.history.replaceState(
+              window.history.state,
+              '',
+              '#projects',
+            );
+          }}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
         >
           View Projects
@@ -65,7 +76,7 @@ function HeroBio({ variant }: HeroBioProps) {
           href={toExternalUrl(cvData.github)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface/90 px-5 py-2.5 text-sm font-medium text-text backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface/90 px-5 py-2.5 text-sm font-medium text-text backdrop-blur-sm hover:border-accent hover:text-accent"
         >
           <GitHubIcon className="h-4 w-4" />
           GitHub
@@ -76,6 +87,7 @@ function HeroBio({ variant }: HeroBioProps) {
 }
 
 export function PhotoHero() {
+  const { subscribe } = useSiteMotion();
   const rootRef = useRef<HTMLElement>(null);
   const desktopStageRef = useRef<HTMLDivElement>(null);
   const portraitWrapRef = useRef<HTMLDivElement>(null);
@@ -88,6 +100,25 @@ export function PhotoHero() {
     if (prefersReducedMotion()) return;
 
     const mm = gsap.matchMedia();
+    const portrait = portraitWrapRef.current;
+    const portraitX = portrait
+      ? gsap.quickTo(portrait, 'x', {
+          duration: 0.6,
+          ease: 'power3.out',
+        })
+      : null;
+    const portraitRotateY = portrait
+      ? gsap.quickTo(portrait, 'rotationY', {
+          duration: 0.6,
+          ease: 'power3.out',
+        })
+      : null;
+    const portraitRotateX = portrait
+      ? gsap.quickTo(portrait, 'rotationX', {
+          duration: 0.6,
+          ease: 'power3.out',
+        })
+      : null;
 
     // Desktop: big cutout portrait, giant marquee behind, subtle mouse tilt & scroll parallax
     mm.add('(min-width: 768px)', () => {
@@ -137,48 +168,59 @@ export function PhotoHero() {
       }, rootRef);
 
       const stage = desktopStageRef.current;
-      const portrait = portraitWrapRef.current;
       if (!stage || !portrait) {
         return () => ctx.revert();
       }
 
       gsap.set(portrait, { transformPerspective: 1000 });
 
-      const portraitX = gsap.quickTo(portrait, 'x', {
-        duration: 0.6,
-        ease: 'power3.out',
-      });
-      const portraitRotateY = gsap.quickTo(portrait, 'rotationY', {
-        duration: 0.6,
-        ease: 'power3.out',
-      });
-      const portraitRotateX = gsap.quickTo(portrait, 'rotationX', {
-        duration: 0.6,
-        ease: 'power3.out',
-      });
+      let stageBounds = new DOMRect();
+      const refreshStageBounds = () => {
+        const bounds = stage.getBoundingClientRect();
+        stageBounds = new DOMRect(
+          bounds.left + window.scrollX,
+          bounds.top + window.scrollY,
+          bounds.width,
+          bounds.height,
+        );
+      };
+      refreshStageBounds();
+      const handlePointer = (position: {
+        x: number;
+        y: number;
+        inside: boolean;
+      }) => {
+        const pointerX = position.x + window.scrollX;
+        const pointerY = position.y + window.scrollY;
+        if (
+          !position.inside ||
+          pointerX < stageBounds.left ||
+          pointerX > stageBounds.right ||
+          pointerY < stageBounds.top ||
+          pointerY > stageBounds.bottom
+        ) {
+          portraitX?.(0);
+          portraitRotateY?.(0);
+          portraitRotateX?.(0);
+          return;
+        }
 
-      const handlePointerMove = (e: PointerEvent) => {
-        const rect = stage.getBoundingClientRect();
-        const normX = (e.clientX - rect.left) / rect.width - 0.5;
-        const normY = (e.clientY - rect.top) / rect.height - 0.5;
+        const normX = (pointerX - stageBounds.left) / stageBounds.width - 0.5;
+        const normY = (pointerY - stageBounds.top) / stageBounds.height - 0.5;
 
-        portraitX(normX * 12);
-        portraitRotateY(normX * 6);
-        portraitRotateX(-normY * 4);
+        portraitX?.(normX * 12);
+        portraitRotateY?.(normX * 6);
+        portraitRotateX?.(-normY * 4);
       };
 
-      const handlePointerLeave = () => {
-        portraitX(0);
-        portraitRotateY(0);
-        portraitRotateX(0);
-      };
-
-      stage.addEventListener('pointermove', handlePointerMove);
-      stage.addEventListener('pointerleave', handlePointerLeave);
+      const unsubscribe = subscribe(handlePointer);
+      window.addEventListener('resize', refreshStageBounds);
+      ScrollTrigger.addEventListener('refresh', refreshStageBounds);
 
       return () => {
-        stage.removeEventListener('pointermove', handlePointerMove);
-        stage.removeEventListener('pointerleave', handlePointerLeave);
+        unsubscribe();
+        window.removeEventListener('resize', refreshStageBounds);
+        ScrollTrigger.removeEventListener('refresh', refreshStageBounds);
         ctx.revert();
       };
     });
@@ -232,19 +274,22 @@ export function PhotoHero() {
       return () => ctx.revert();
     });
 
-    return () => mm.revert();
-  }, []);
+    return () => {
+      mm.revert();
+      if (portrait) gsap.killTweensOf(portrait);
+    };
+  }, [subscribe]);
 
   return (
     <section
-      id="home"
+      data-theme="dark"
       ref={rootRef}
       className="relative overflow-hidden border-b border-border bg-bg"
     >
       {/* ==================== DESKTOP VERSION ==================== */}
       <div
         ref={desktopStageRef}
-        className="relative hidden min-h-[min(calc(100svh-4rem),820px)] flex-col justify-center pt-6 pb-8 md:flex"
+        className="relative hidden min-h-[min(100svh,820px)] flex-col justify-center pt-6 pb-8 md:flex"
       >
         {/* Studio radial emerald backdrop glow behind portrait */}
         <div

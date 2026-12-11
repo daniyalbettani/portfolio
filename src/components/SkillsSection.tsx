@@ -57,6 +57,7 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
+      data-theme="dark"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-4 py-16 sm:px-6 sm:py-24"
     >
@@ -69,13 +70,13 @@ export function SkillsSection() {
           return (
             <div
               key={group.category}
-              className="skill-row group grid gap-6 py-8 transition-colors hover:bg-surface/60 sm:px-4 md:grid-cols-12 md:items-center"
+              className="skill-row group grid gap-6 py-8 hover:bg-surface/60 sm:px-4 md:grid-cols-12 md:items-center"
             >
               <div className="flex items-baseline gap-4 md:col-span-5">
                 <span className="font-mono text-sm font-medium text-accent">
                   {rowNumber}
                 </span>
-                <h3 className="text-xl font-bold tracking-tight text-text transition-colors group-hover:text-accent sm:text-2xl lg:text-3xl">
+                <h3 className="text-xl font-bold tracking-tight text-text group-hover:text-accent sm:text-2xl lg:text-3xl">
                   {group.category}
                 </h3>
               </div>
@@ -84,7 +85,7 @@ export function SkillsSection() {
                 {group.items.map((skill) => (
                   <span
                     key={skill}
-                    className="skill-pill rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text transition-colors group-hover:border-accent/40"
+                    className="skill-pill rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text group-hover:border-accent/40"
                   >
                     {skill}
                   </span>

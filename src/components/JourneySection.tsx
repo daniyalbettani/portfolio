@@ -38,6 +38,7 @@ export function JourneySection() {
   return (
     <section
       id="journey"
+      data-theme="dark"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
     >
@@ -50,11 +51,11 @@ export function JourneySection() {
           return (
             <div
               key={`${edu.degree}-${edu.period}`}
-              className="journey-step group relative grid gap-6 rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent/50 sm:grid-cols-12 sm:items-center sm:p-8"
+              className="journey-step group relative grid gap-6 rounded-2xl border border-border bg-surface p-6 hover:border-accent/50 sm:grid-cols-12 sm:items-center sm:p-8"
             >
               {/* Large Step Number */}
               <div className="flex items-center justify-between sm:col-span-3 sm:block">
-                <span className="font-mono text-5xl font-bold tracking-tighter text-accent/35 transition-colors duration-300 group-hover:text-accent sm:text-7xl">
+                <span className="font-mono text-5xl font-bold tracking-tighter text-accent/35 group-hover:text-accent sm:text-7xl">
                   {stepNumber}
                 </span>
                 <span className="rounded-md border border-border bg-bg px-2.5 py-1 font-mono text-xs text-muted sm:hidden">

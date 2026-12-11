@@ -5,20 +5,23 @@ import { cvData } from '../data/cv';
 import { toExternalUrl } from '../utils/links';
 import { prefersReducedMotion } from '../utils/motion';
 import { scrollToSection, siteNavLinks } from '../utils/navigation';
+import { useSiteMotion } from '../utils/useSiteMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const footerNavIds = new Set(['home', 'about', 'projects', 'contact']);
 
 export function Footer() {
+  const { scrollTo } = useSiteMotion();
   const footerRef = useRef<HTMLElement>(null);
+  const stage2BackgroundRef = useRef<HTMLDivElement>(null);
+  const stage3BackgroundRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const underlineRef = useRef<HTMLSpanElement>(null);
   const footerLinksRef = useRef<HTMLElement>(null);
   const nameRef = useRef<SVGSVGElement>(null);
   const floatingCardRef = useRef<HTMLElement>(null);
   const cardFaceRef = useRef<HTMLDivElement>(null);
-  const cursorRef = useRef<HTMLDivElement>(null);
 
   const nextSteps = [
     {
@@ -64,18 +67,11 @@ export function Footer() {
     const footer = footerRef.current;
     if (!footer) return;
 
-    const cursor = cursorRef.current;
     const cardFace = cardFaceRef.current;
     if (prefersReducedMotion()) return;
 
     const styles = getComputedStyle(footer);
-    const stage2Background = styles
-      .getPropertyValue('--footer-stage-2-background')
-      .trim();
     const stage2Text = styles.getPropertyValue('--footer-stage-2-text').trim();
-    const stage3Background = styles
-      .getPropertyValue('--footer-stage-3-background')
-      .trim();
     const stage3Text = styles.getPropertyValue('--footer-stage-3-text').trim();
     const finePointer = window.matchMedia(
       '(hover: hover) and (pointer: fine)',
@@ -92,9 +88,6 @@ export function Footer() {
 
     const ctx = gsap.context(() => {
       gsap.set(footer, {
-        '--footer-current-background': styles
-          .getPropertyValue('--footer-stage-1-background')
-          .trim(),
         '--footer-current-text': styles
           .getPropertyValue('--footer-stage-1-text')
           .trim(),
@@ -111,24 +104,29 @@ export function Footer() {
       });
 
       scrollTimeline
-        .to(
-          footer,
-          {
-            '--footer-current-background': stage2Background,
-            '--footer-current-text': stage2Text,
-            duration: 0.5,
-            ease: 'none',
-          },
+        .fromTo(
+          stage2BackgroundRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.5, ease: 'none' },
           0,
+        )
+        .fromTo(
+          footer,
+          { '--footer-current-text': styles
+            .getPropertyValue('--footer-stage-1-text')
+            .trim() },
+          { '--footer-current-text': stage2Text, duration: 0.5, ease: 'none' },
+          0,
+        )
+        .fromTo(
+          stage3BackgroundRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.5, ease: 'none' },
+          0.5,
         )
         .to(
           footer,
-          {
-            '--footer-current-background': stage3Background,
-            '--footer-current-text': stage3Text,
-            duration: 0.5,
-            ease: 'none',
-          },
+          { '--footer-current-text': stage3Text, duration: 0.5, ease: 'none' },
           0.5,
         );
 
@@ -182,49 +180,6 @@ export function Footer() {
       }
     }, footerRef);
 
-    let cursorVisibilityTween: gsap.core.Tween | null = null;
-    let moveCursorX: ((value: number) => void) | null = null;
-    let moveCursorY: ((value: number) => void) | null = null;
-    let scaleCursorX: ((value: number) => void) | null = null;
-    let scaleCursorY: ((value: number) => void) | null = null;
-
-    const handleFooterPointerEnter = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !cursor) return;
-      cursorVisibilityTween?.kill();
-      cursorVisibilityTween = gsap.to(cursor, {
-        opacity: 1,
-        scaleX: 1,
-        scaleY: 1,
-        duration: 0.2,
-        ease: 'power2.out',
-      });
-    };
-
-    const handleFooterPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      moveCursorX?.(event.clientX);
-      moveCursorY?.(event.clientY);
-
-      const target = event.target;
-      const overLink =
-        target instanceof Element && target.closest('a') !== null;
-      const scale = overLink ? 1.65 : 1;
-      scaleCursorX?.(scale);
-      scaleCursorY?.(scale);
-    };
-
-    const handleFooterPointerLeave = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !cursor) return;
-      cursorVisibilityTween?.kill();
-      cursorVisibilityTween = gsap.to(cursor, {
-        opacity: 0,
-        scaleX: 0.7,
-        scaleY: 0.7,
-        duration: 0.2,
-        ease: 'power2.in',
-      });
-    };
-
     const handleLinkPointerEnter = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       animateHover(event.currentTarget as HTMLElement, {
@@ -273,33 +228,7 @@ export function Footer() {
 
     const links = Array.from(footer.querySelectorAll<HTMLAnchorElement>('a'));
 
-    if (finePointer && cursor) {
-      gsap.set(cursor, {
-        xPercent: -50,
-        yPercent: -50,
-        scaleX: 0.7,
-        scaleY: 0.7,
-        opacity: 0,
-      });
-      moveCursorX = gsap.quickTo(cursor, 'x', {
-        duration: 0.18,
-        ease: 'power3.out',
-      });
-      moveCursorY = gsap.quickTo(cursor, 'y', {
-        duration: 0.18,
-        ease: 'power3.out',
-      });
-      scaleCursorX = gsap.quickTo(cursor, 'scaleX', {
-        duration: 0.2,
-        ease: 'power2.out',
-      });
-      scaleCursorY = gsap.quickTo(cursor, 'scaleY', {
-        duration: 0.2,
-        ease: 'power2.out',
-      });
-      footer.addEventListener('pointerenter', handleFooterPointerEnter);
-      footer.addEventListener('pointermove', handleFooterPointerMove);
-      footer.addEventListener('pointerleave', handleFooterPointerLeave);
+    if (finePointer) {
       links.forEach((link) => {
         link.addEventListener('pointerenter', handleLinkPointerEnter);
         link.addEventListener('pointerleave', handleLinkPointerLeave);
@@ -316,9 +245,6 @@ export function Footer() {
 
     return () => {
       ctx.revert();
-      footer.removeEventListener('pointerenter', handleFooterPointerEnter);
-      footer.removeEventListener('pointermove', handleFooterPointerMove);
-      footer.removeEventListener('pointerleave', handleFooterPointerLeave);
       links.forEach((link) => {
         link.removeEventListener('pointerenter', handleLinkPointerEnter);
         link.removeEventListener('pointerleave', handleLinkPointerLeave);
@@ -332,8 +258,6 @@ export function Footer() {
         handleCardPointerLeave,
       );
       hoverAnimations.forEach((animation) => animation.kill());
-      cursorVisibilityTween?.kill();
-      if (cursor) gsap.killTweensOf(cursor);
     };
   }, []);
 
@@ -341,8 +265,21 @@ export function Footer() {
     <footer
       ref={footerRef}
       id="contact"
+      data-theme="dark"
       className="footer-color-scroll footer-custom-cursor-zone relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
+      <div
+        ref={stage2BackgroundRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-0"
+        style={{ backgroundColor: 'var(--footer-stage-2-background)' }}
+      />
+      <div
+        ref={stage3BackgroundRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-0"
+        style={{ backgroundColor: 'var(--footer-stage-3-background)' }}
+      />
       <div className="relative z-10 mx-auto flex w-full max-w-[1800px] flex-1 flex-col px-5 pt-6 sm:px-8 sm:pt-10 lg:px-12">
         <section aria-labelledby="next-steps-heading">
           <h2
@@ -408,7 +345,9 @@ export function Footer() {
               <li key={link.id} className="inline-flex items-center gap-2">
                 <a
                   href={`#${link.id}`}
-                  onClick={(event) => scrollToSection(event, link.id)}
+                  onClick={(event) =>
+                    scrollToSection(event, link.id, scrollTo)
+                  }
                   className="inline-flex min-h-8 items-center underline-offset-4 hover:underline"
                 >
                   {link.label}
@@ -469,15 +408,9 @@ export function Footer() {
         </svg>
       </div>
 
-      <div
-        ref={cursorRef}
-        aria-hidden="true"
-        className="footer-custom-cursor pointer-events-none fixed top-0 left-0 z-[100] h-4 w-4 rounded-full border border-current opacity-0"
-      />
-
       <aside
         ref={floatingCardRef}
-        className="absolute right-[-0.65rem] bottom-[-0.8rem] z-20 sm:right-[-0.5rem]"
+        className="absolute right-[-0.65rem] bottom-[-0.8rem] z-20 will-change-transform sm:right-[-0.5rem]"
       >
         <div
           ref={cardFaceRef}

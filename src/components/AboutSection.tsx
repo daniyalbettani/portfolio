@@ -56,6 +56,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
+      data-theme="dark"
       ref={sectionRef}
       className="mx-auto max-w-5xl px-6 py-20 sm:py-28"
     >
@@ -79,7 +80,7 @@ export function AboutSection() {
           {summaryWords.map((word, index) => (
             <span
               key={`${word}-${index}`}
-              className="about-word mr-[0.3em] inline-block will-change-[opacity,transform]"
+              className="about-word mr-[0.3em] inline-block"
             >
               {word}
             </span>
@@ -99,7 +100,7 @@ export function AboutSection() {
             href={toExternalUrl(cvData.linkedin)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-bg px-4 py-2 text-sm font-medium text-text transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-bg px-4 py-2 text-sm font-medium text-text hover:border-accent hover:text-accent"
           >
             <LinkedInIcon className="h-4 w-4" />
             LinkedIn

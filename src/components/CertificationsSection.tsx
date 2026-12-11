@@ -47,6 +47,7 @@ export function CertificationsSection() {
   return (
     <section
       id="certifications"
+      data-theme="dark"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
     >
@@ -62,7 +63,7 @@ export function CertificationsSection() {
             type="button"
             onClick={() => scrollTrack('left')}
             aria-label="Scroll certifications left"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted hover:border-accent hover:text-accent"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -70,7 +71,7 @@ export function CertificationsSection() {
             type="button"
             onClick={() => scrollTrack('right')}
             aria-label="Scroll certifications right"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted hover:border-accent hover:text-accent"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -88,7 +89,7 @@ export function CertificationsSection() {
           return (
             <article
               key={cert.title}
-              className="cert-card flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent/50 sm:w-[440px] sm:p-7 lg:w-[520px]"
+              className="cert-card flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-2xl border border-border bg-surface p-6 hover:border-accent/50 sm:w-[440px] sm:p-7 lg:w-[520px]"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
