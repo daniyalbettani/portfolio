@@ -45,9 +45,10 @@ export function ProjectGalleryModal({
   const overviewText = project.overview ?? project.description;
   const featuresList = project.features ?? [];
   const stepsList = project.howItWorks ?? [];
-  const githubHref = project.githubUrl
-    ? toExternalUrl(project.githubUrl)
-    : toExternalUrl(cvData.github);
+  const githubHref =
+    project.githubUrl?.toLowerCase() === 'none'
+      ? null
+      : toExternalUrl(project.githubUrl || cvData.github);
 
   const handleClose = useCallback(() => {
     if (isClosingRef.current) return;
@@ -540,7 +541,8 @@ export function ProjectGalleryModal({
 
           {/* 6. Fixed bottom buttons on phone; anchored bottom bar on tablet/desktop */}
           <div className="viewer-stagger fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-border bg-bg/95 px-4 py-3 backdrop-blur-md md:static md:bg-surface md:px-6 md:py-4 lg:px-8">
-            {project.liveUrl && (
+            {project.liveUrl &&
+              project.liveUrl.toLowerCase() !== 'none' && (
               <a
                 href={toExternalUrl(project.liveUrl)}
                 target="_blank"
@@ -552,16 +554,18 @@ export function ProjectGalleryModal({
               </a>
             )}
 
-            <a
-              href={githubHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group/btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-border bg-bg px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-text transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent active:scale-[0.98]"
-            >
-              <GitHubIcon className="h-4 w-4" />
-              <span>GitHub</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-            </a>
+            {githubHref && (
+              <a
+                href={githubHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-border bg-bg px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-text transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent active:scale-[0.98]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+                <span>GitHub</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+              </a>
+            )}
           </div>
         </div>
       </div>

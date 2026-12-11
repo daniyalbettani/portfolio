@@ -372,9 +372,10 @@ export function ProjectsSection() {
         {cvData.projects.map((project, index) => {
           const projectNumber = String(index + 1).padStart(2, '0');
           const galleryCount = project.gallery?.length ?? 0;
-          const githubHref = project.githubUrl
-            ? toExternalUrl(project.githubUrl)
-            : toExternalUrl(cvData.github);
+          const githubHref =
+            project.githubUrl?.toLowerCase() === 'none'
+              ? null
+              : toExternalUrl(project.githubUrl || cvData.github);
 
           return (
             <article
@@ -481,19 +482,22 @@ export function ProjectsSection() {
                   </div>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-3">
-                    <a
-                      href={githubHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={stopCardClick}
-                      className="group/btn inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-bg px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-text transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:border-accent hover:text-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:transform-none"
-                    >
-                      <GitHubIcon className="h-3.5 w-3.5" />
-                      <span>GitHub</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/btn:transform-none" />
-                    </a>
+                    {githubHref && (
+                      <a
+                        href={githubHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={stopCardClick}
+                        className="group/btn inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-bg px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-text transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:border-accent hover:text-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:transform-none"
+                      >
+                        <GitHubIcon className="h-3.5 w-3.5" />
+                        <span>GitHub</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/btn:transform-none" />
+                      </a>
+                    )}
 
-                    {project.liveUrl && (
+                    {project.liveUrl &&
+                      project.liveUrl.toLowerCase() !== 'none' && (
                       <a
                         href={toExternalUrl(project.liveUrl)}
                         target="_blank"

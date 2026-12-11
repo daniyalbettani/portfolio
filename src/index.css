@@ -10,6 +10,46 @@
   --color-accent: #10b981;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Anton", Impact, sans-serif;
+  --font-footer-mono: "Space Mono", ui-monospace, monospace;
+}
+
+:root {
+  --footer-stage-1-background: #161513;
+  --footer-stage-1-text: #ede8df;
+  --footer-stage-2-background: #e58a66;
+  --footer-stage-2-text: #2a1308;
+  --footer-stage-3-background: #ede8df;
+  --footer-stage-3-text: #161513;
+}
+
+.footer-color-scroll {
+  --footer-current-background: var(--footer-stage-1-background);
+  --footer-current-text: var(--footer-stage-1-text);
+  background-color: var(--footer-current-background);
+  color: var(--footer-current-text);
+}
+
+.footer-custom-cursor {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .footer-custom-cursor-zone,
+  .footer-custom-cursor-zone * {
+    cursor: none !important;
+  }
+
+  .footer-custom-cursor {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-color-scroll {
+    --footer-current-background: var(--footer-stage-3-background);
+    --footer-current-text: var(--footer-stage-3-text);
+  }
 }
 
 @layer base {

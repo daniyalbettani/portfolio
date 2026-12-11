@@ -66,7 +66,7 @@ export const cvData: CVData = {
   name: 'Daniyal Aziz',
   title: 'Software Engineer | Full Stack Developer',
   email: 'bhittanidaniyal@gmail.com',
-  linkedin: 'linkedin.com/in/daniyal-aziz-43a483281',
+  linkedin: 'https://linkedin.com/in/daniyal-aziz-43a483281',
   github: 'github.com/daniyalbettani',
   phone: '0311-9120321',
   location: 'Lahore, Pakistan',
@@ -82,16 +82,18 @@ export const cvData: CVData = {
   ],
   projects: [
     {
-      title: 'Conversational AI Agent for Voice-Based Restaurant Ordering',
+      title: 'AI Agent for Voice-Based Restaurant Ordering',
       description:
-        'Architected a full-stack, voice-driven ordering system enabling customers to place restaurant orders through real-time speech interaction in Urdu and English.',
+        'A full-stack, voice-driven ordering system where customers place restaurant orders through real-time speech in Urdu and English.',
       overview:
         'Architected a full-stack, voice-driven ordering system enabling customers to place restaurant orders through real-time speech interaction in Urdu and English.',
       features: [
-        'Implemented bidirectional WebSocket communication using Socket.io to handle instant audio streaming, live state synchronization, and real-time user feedback.',
-        'Designed modular RESTful APIs with Express.js and Mongoose schemas to handle order lifecycles, JWT authentication, and structured database management.',
-        'Built a responsive frontend in React.js and Tailwind CSS equipped with dynamic cart management, live order tracking, and an admin management dashboard.',
+        'Real-time voice ordering in Urdu and English',
+        'Two-way WebSocket communication with Socket.io for instant audio streaming, live state updates and real-time user feedback',
+        'Modular REST APIs with Express.js and Mongoose schemas for the order lifecycle, JWT authentication and structured database management',
+        'Responsive React.js and Tailwind CSS frontend with dynamic cart management, live order tracking and an admin management dashboard',
       ],
+      howItWorks: [],
       techStack: [
         'Node.js',
         'Express.js',
@@ -99,12 +101,43 @@ export const cvData: CVData = {
         'React.js',
         'MongoDB',
         'Tailwind CSS',
+        'JWT',
       ],
-      highlights: [
-        'Implemented bidirectional WebSocket communication using Socket.io to handle instant audio streaming, live state synchronization, and real-time user feedback.',
-        'Designed modular RESTful APIs with Express.js and Mongoose schemas to handle order lifecycles, JWT authentication, and structured database management.',
-        'Built a responsive frontend in React.js and Tailwind CSS equipped with dynamic cart management, live order tracking, and an admin management dashboard.',
+      highlights: [],
+      coverImage: {
+        src: '/restaurant-2.png',
+        alt: 'Voice order screen with language options and microphone button',
+        caption:
+          'Voice ordering screen with language choices and a microphone control.',
+      },
+      gallery: [
+        {
+          src: '/restaurant-1.jpeg',
+          alt: 'VoiceBite AI home page',
+          caption:
+            'Home page introducing VoiceBite AI and its voice-ordering feature.',
+        },
+        {
+          src: '/restaurant-2.png',
+          alt: 'Voice ordering screen with language options',
+          caption:
+            'Voice ordering screen with language choices and a microphone control.',
+        },
+        {
+          src: '/restaurant-3.png',
+          alt: 'Restaurant menu with food items and categories',
+          caption:
+            'Menu page showing food categories and available items.',
+        },
+        {
+          src: '/restaurant-4.png',
+          alt: 'Restaurant admin dashboard with order statistics',
+          caption:
+            'Admin dashboard showing order counts, statuses, and management controls.',
+        },
       ],
+      liveUrl: 'https://voice-restaurant-ai.vercel.app/',
+      githubUrl: 'https://github.com/daniyalbettani/voice-restaurant-ai',
     },
     {
       title: 'AI Interview Practice',
