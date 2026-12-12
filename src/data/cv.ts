@@ -129,10 +129,10 @@ export const cvData: CVData = {
         'JWT',
       ],
       cardImage: {
-        src: '/restaurant-1.jpeg',
+        src: '/restaurant-card.png',
         alt: 'VoiceBite AI landing page with its voice-ordering feature',
-        width: 1901,
-        height: 869,
+        width: 1200,
+        height: 1600,
       },
       gallery: [
         {
@@ -193,10 +193,10 @@ export const cvData: CVData = {
         'Web Speech API',
       ],
       cardImage: {
-        src: '/practice-5.jpeg',
+        src: '/interview-card.png',
         alt: 'Interview results page with total score, AI summary, and question feedback',
-        width: 1884,
-        height: 838,
+        width: 1200,
+        height: 1600,
       },
       gallery: [
         {

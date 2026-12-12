@@ -7,6 +7,7 @@ import { useSiteMotion } from '../utils/useSiteMotion';
 interface AnimatedHeadlineProps {
   lines: [string, string, string];
   menuOpen: boolean;
+  animationsEnabled: boolean;
 }
 
 interface LetterMotion {
@@ -24,6 +25,7 @@ interface LetterMotion {
 export function AnimatedHeadline({
   lines,
   menuOpen,
+  animationsEnabled,
 }: AnimatedHeadlineProps) {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const menuOpenRef = useRef(false);
@@ -31,6 +33,7 @@ export function AnimatedHeadline({
   const { pointer, subscribe } = useSiteMotion();
 
   useLayoutEffect(() => {
+    if (!animationsEnabled) return;
     const headline = headlineRef.current;
     if (!headline) return;
 
@@ -40,10 +43,16 @@ export function AnimatedHeadline({
     const lineElements = Array.from(
       headline.querySelectorAll<HTMLElement>('[data-headline-line]'),
     );
+    const lineContentElements = Array.from(
+      headline.querySelectorAll<HTMLElement>(
+        '[data-headline-line-content]',
+      ),
+    );
     if (prefersReducedMotion()) {
       lineElements.forEach((line) =>
         line.classList.add('headline-line-loaded'),
       );
+      gsap.set(lineContentElements, { yPercent: 0 });
       return () => {
         lineElements.forEach((line) =>
           line.classList.remove('headline-line-loaded'),
@@ -182,13 +191,12 @@ export function AnimatedHeadline({
       });
       lineElements.forEach((line, lineIndex) => {
         loadTimeline.fromTo(
-          line.querySelectorAll('[data-headline-letter]'),
-          { yPercent: 110 },
+          lineContentElements[lineIndex],
+          { yPercent: 100 },
           {
             yPercent: 0,
             duration: 1,
-            ease: 'power4.out',
-            stagger: 0.03,
+            ease: 'expo.out',
             onComplete: () =>
               line.classList.add('headline-line-loaded'),
           },
@@ -298,7 +306,7 @@ export function AnimatedHeadline({
         line.classList.remove('headline-line-loaded'),
       );
     };
-  }, [pointer, subscribe]);
+  }, [animationsEnabled, pointer, subscribe]);
 
   useLayoutEffect(() => {
     menuOpenRef.current = menuOpen;
@@ -311,6 +319,7 @@ export function AnimatedHeadline({
     <h1
       ref={headlineRef}
       aria-label={lines.join(' ')}
+      style={animationsEnabled ? undefined : { opacity: 0 }}
       className="opening-headline absolute inset-x-0 top-[22%] cursor-default select-none font-project-list leading-[0.95] font-normal tracking-[-0.03em]"
     >
       {lines.map((line, lineIndex) => {
@@ -327,32 +336,39 @@ export function AnimatedHeadline({
             data-headline-line
             className={`${lineClass} headline-line block overflow-hidden whitespace-nowrap`}
           >
-            {line.split(' ').map((word, wordIndex, words) => (
-              <Fragment key={`${wordIndex}-${word}`}>
-                <span className="inline-block whitespace-nowrap">
-                  {Array.from(word).map((letter, letterIndex) => {
-                    const seed = nextSeed++;
-                    const isItalicFirstLetter =
-                      lineIndex === 1 && wordIndex === 0 && letterIndex === 0;
+            <span
+              data-headline-line-content
+              className="inline-block whitespace-nowrap"
+            >
+              {line.split(' ').map((word, wordIndex, words) => (
+                <Fragment key={`${wordIndex}-${word}`}>
+                  <span className="inline-block whitespace-nowrap">
+                    {Array.from(word).map((letter, letterIndex) => {
+                      const seed = nextSeed++;
+                      const isItalicFirstLetter =
+                        lineIndex === 1 &&
+                        wordIndex === 0 &&
+                        letterIndex === 0;
 
-                    return (
-                      <span
-                        key={`${letterIndex}-${letter}`}
-                        data-headline-letter
-                        data-seed={seed}
-                        aria-hidden="true"
-                        className={`inline-block ${
-                          isItalicFirstLetter ? 'italic' : ''
-                        }`}
-                      >
-                        {letter}
-                      </span>
-                    );
-                  })}
-                </span>
-                {wordIndex < words.length - 1 ? ' ' : null}
-              </Fragment>
-            ))}
+                      return (
+                        <span
+                          key={`${letterIndex}-${letter}`}
+                          data-headline-letter
+                          data-seed={seed}
+                          aria-hidden="true"
+                          className={`inline-block ${
+                            isItalicFirstLetter ? 'italic' : ''
+                          }`}
+                        >
+                          {letter}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  {wordIndex < words.length - 1 ? ' ' : null}
+                </Fragment>
+              ))}
+            </span>
           </span>
         );
       })}

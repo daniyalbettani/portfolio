@@ -356,7 +356,7 @@ export function ProjectsSection({
                 alt={project.cardImage.alt}
                 width={project.cardImage.width}
                 height={project.cardImage.height}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 className="order-3 mt-4 aspect-[3/4] w-full rounded-2xl object-cover md:hidden"
               />
@@ -424,7 +424,7 @@ export function ProjectsSection({
       <div
         ref={cardRef}
         aria-hidden="true"
-        className="project-preview-card pointer-events-none fixed left-0 top-0 z-[60] aspect-[4/5] w-[clamp(260px,25vw,400px)] overflow-hidden rounded-[4px] opacity-0 will-change-transform"
+        className="project-preview-card pointer-events-none fixed left-0 top-0 z-[60] aspect-[3/4] w-[clamp(260px,25vw,400px)] overflow-hidden rounded-[4px] opacity-0 will-change-transform"
       >
         <div
           ref={stripRef}
@@ -442,7 +442,7 @@ export function ProjectsSection({
                 alt={project.cardImage.alt}
                 width={project.cardImage.width}
                 height={project.cardImage.height}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 draggable={false}
                 className="h-full w-full object-cover object-top"

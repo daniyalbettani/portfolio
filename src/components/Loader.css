@@ -1,0 +1,131 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #161513;
+  color: #ede8df;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+.loader-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-hello {
+  width: clamp(220px, 38vw, 520px);
+  flex: 0 0 auto;
+  clip-path: inset(-10% 100% -10% 0%);
+  filter: drop-shadow(0 0 14px rgb(237 232 223 / 25%));
+}
+
+.loader-hello svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.loader-world {
+  margin-top: 12px;
+  padding-left: 0.45em;
+  color: #ede8df;
+  font-family: 'Inter Tight', sans-serif;
+  font-size: clamp(18px, 3.2vw, 44px);
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.loader-bar {
+  width: 220px;
+  height: 3px;
+  margin-top: 36px;
+  overflow: hidden;
+  background: rgb(237 232 223 / 18%);
+}
+
+.loader-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #e58a66;
+  filter: drop-shadow(0 0 4px rgb(229 138 102 / 50%));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.loader-counter {
+  position: absolute;
+  bottom: 20px;
+  left: 28px;
+  display: flex;
+  align-items: flex-end;
+  color: #ede8df;
+  font-family: 'Inter Tight', sans-serif;
+  font-size: clamp(5rem, 14vw, 12rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.loader-digit {
+  position: relative;
+  display: inline-block;
+  width: 0.66em;
+  height: 1em;
+  overflow: hidden;
+  box-sizing: border-box;
+  line-height: 1;
+  text-align: center;
+}
+
+.loader-digit-column {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  line-height: 1;
+  will-change: transform;
+}
+
+.loader-digit-number {
+  display: block;
+  width: 100%;
+  height: 1em;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .loader-hello {
+    width: 70vw;
+  }
+
+  .loader-world {
+    font-size: 5vw;
+  }
+
+  .loader-bar {
+    width: 160px;
+  }
+
+  .loader-counter {
+    font-size: 22vw;
+  }
+}
+

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight } from 'lucide-react';
@@ -86,7 +86,11 @@ function HeroBio({ variant }: HeroBioProps) {
   );
 }
 
-export function PhotoHero() {
+interface PhotoHeroProps {
+  animationsEnabled: boolean;
+}
+
+export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
   const { subscribe } = useSiteMotion();
   const rootRef = useRef<HTMLElement>(null);
   const desktopStageRef = useRef<HTMLDivElement>(null);
@@ -96,8 +100,8 @@ export function PhotoHero() {
   const mobilePortraitRef = useRef<HTMLDivElement>(null);
   const mobileMarqueeRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
+  useLayoutEffect(() => {
+    if (!animationsEnabled || prefersReducedMotion()) return;
 
     const mm = gsap.matchMedia();
     const portrait = portraitWrapRef.current;
@@ -278,7 +282,7 @@ export function PhotoHero() {
       mm.revert();
       if (portrait) gsap.killTweensOf(portrait);
     };
-  }, [subscribe]);
+  }, [animationsEnabled, subscribe]);
 
   return (
     <section

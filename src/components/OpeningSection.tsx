@@ -8,9 +8,16 @@ import { AnimatedHeadline } from './AnimatedHeadline';
 interface OpeningSectionProps {
   onTalk: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   menuOpen: boolean;
+  animationsEnabled: boolean;
+  loaderActive: boolean;
 }
 
-export function OpeningSection({ onTalk, menuOpen }: OpeningSectionProps) {
+export function OpeningSection({
+  onTalk,
+  menuOpen,
+  animationsEnabled,
+  loaderActive,
+}: OpeningSectionProps) {
   const nameRef = useRef<HTMLParagraphElement>(null);
   const talkButtonRef = useRef<HTMLAnchorElement>(null);
   const talkLabelTrackRef = useRef<HTMLSpanElement>(null);
@@ -39,10 +46,12 @@ export function OpeningSection({ onTalk, menuOpen }: OpeningSectionProps) {
     <section
       id="home"
       data-theme="light"
-      className="opening-screen relative min-h-[100svh] bg-[#EDE8DF] text-[#161513]"
+      className="opening-screen relative h-[100svh] min-h-[100svh] max-h-[100svh] bg-[#EDE8DF] text-[#161513]"
     >
       <p
         ref={nameRef}
+        data-loader-name
+        style={loaderActive ? { opacity: 0 } : undefined}
         className="absolute top-6 left-6 text-lg font-medium sm:top-7 sm:left-14"
       >
         {cvData.opening.name}
@@ -51,6 +60,7 @@ export function OpeningSection({ onTalk, menuOpen }: OpeningSectionProps) {
       <AnimatedHeadline
         lines={cvData.opening.headlineLines}
         menuOpen={menuOpen}
+        animationsEnabled={animationsEnabled}
       />
 
       <a
@@ -67,6 +77,16 @@ export function OpeningSection({ onTalk, menuOpen }: OpeningSectionProps) {
         onFocus={() => animateTalkLabel(true)}
         onBlur={() => animateTalkLabel(false)}
         data-theme="light"
+        data-loader-talk
+        style={
+          loaderActive
+            ? {
+                opacity: 0,
+                transform: 'scale(0.8)',
+                transformOrigin: 'left bottom',
+              }
+            : undefined
+        }
         className="action-pill action-pill-talk absolute bottom-6 left-6 md:left-14"
       >
         <span className="action-pill-label-window" aria-hidden="true">

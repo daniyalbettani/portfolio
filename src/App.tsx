@@ -20,6 +20,7 @@ import { AchievementsSection } from './components/AchievementsSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { Footer } from './components/Footer';
 import { JourneySection } from './components/JourneySection';
+import { Loader } from './components/Loader';
 import { Navbar } from './components/Navbar';
 import { OpeningSection } from './components/OpeningSection';
 import { PhotoHero } from './components/PhotoHero';
@@ -40,6 +41,8 @@ export function App() {
   const transitionOverlayRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
+  const [loaderVisible, setLoaderVisible] = useState(true);
+  const [openingRevealStarted, setOpeningRevealStarted] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -165,42 +168,61 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-bg text-text">
-      <Navbar
-        overlayRef={transitionOverlayRef}
-        onMenuOpenChange={setMenuOpen}
-      />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage
-              onProjectNavigate={handleProjectNavigate}
-              onAllProjectsNavigate={handleAllProjectsNavigate}
-              onTalkNavigate={handleTalkNavigate}
-              menuOpen={menuOpen}
-              transitioning={transitioning}
-            />
-          }
-        />
-        <Route
-          path="/projects/:slug"
-          element={
-            <ProjectPage
-              overlayRef={transitionOverlayRef}
-              onTransitionComplete={handleTransitionComplete}
-            />
-          }
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+    <div
+      className={`min-h-screen overflow-x-clip ${
+        loaderVisible ? 'overflow-y-hidden' : ''
+      }`}
+    >
       <div
-        ref={transitionOverlayRef}
-        aria-hidden="true"
-        className={`fixed inset-0 z-[200] bg-[#161513]/45 opacity-0 ${
-          transitioning ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
-      />
+        className="min-h-screen overflow-x-clip bg-bg text-text"
+      >
+        <Navbar
+          overlayRef={transitionOverlayRef}
+          onMenuOpenChange={setMenuOpen}
+          loaderActive={loaderVisible}
+        />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                onProjectNavigate={handleProjectNavigate}
+                onAllProjectsNavigate={handleAllProjectsNavigate}
+                onTalkNavigate={handleTalkNavigate}
+                menuOpen={menuOpen}
+                transitioning={transitioning}
+                animationsEnabled={openingRevealStarted}
+                loaderActive={loaderVisible}
+              />
+            }
+          />
+          <Route
+            path="/projects/:slug"
+            element={
+              <ProjectPage
+                overlayRef={transitionOverlayRef}
+                onTransitionComplete={handleTransitionComplete}
+              />
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+        <div
+          ref={transitionOverlayRef}
+          aria-hidden="true"
+          className={`fixed inset-0 z-[200] bg-[#161513]/45 opacity-0 ${
+            transitioning ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        />
+      </div>
+      {loaderVisible && (
+        <Loader
+          onComplete={() => {
+            setOpeningRevealStarted(true);
+            setLoaderVisible(false);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -219,6 +241,8 @@ interface HomePageProps {
   ) => void;
   menuOpen: boolean;
   transitioning: boolean;
+  animationsEnabled: boolean;
+  loaderActive: boolean;
 }
 
 function HomePage({
@@ -227,6 +251,8 @@ function HomePage({
   onTalkNavigate,
   menuOpen,
   transitioning,
+  animationsEnabled,
+  loaderActive,
 }: HomePageProps) {
   const homeRef = useRef<HTMLDivElement>(null);
   const cleanupFrameRef = useRef<number | null>(null);
@@ -305,8 +331,10 @@ function HomePage({
         <OpeningSection
           onTalk={(event) => onTalkNavigate(event, scrollTo)}
           menuOpen={menuOpen}
+          animationsEnabled={animationsEnabled}
+          loaderActive={loaderActive}
         />
-        <PhotoHero />
+        <PhotoHero animationsEnabled={!loaderActive} />
         <AboutSection />
         <ProjectsSection
           onProjectNavigate={onProjectNavigate}
