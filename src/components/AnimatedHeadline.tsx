@@ -7,7 +7,7 @@ import { useSiteMotion } from '../utils/useSiteMotion';
 interface AnimatedHeadlineProps {
   lines: [string, string, string];
   menuOpen: boolean;
-  animationsEnabled: boolean;
+  pointerEffectsEnabled: boolean;
 }
 
 interface LetterMotion {
@@ -25,7 +25,7 @@ interface LetterMotion {
 export function AnimatedHeadline({
   lines,
   menuOpen,
-  animationsEnabled,
+  pointerEffectsEnabled,
 }: AnimatedHeadlineProps) {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const menuOpenRef = useRef(false);
@@ -33,7 +33,7 @@ export function AnimatedHeadline({
   const { pointer, subscribe } = useSiteMotion();
 
   useLayoutEffect(() => {
-    if (!animationsEnabled) return;
+    if (!pointerEffectsEnabled) return;
     const headline = headlineRef.current;
     if (!headline) return;
 
@@ -43,16 +43,10 @@ export function AnimatedHeadline({
     const lineElements = Array.from(
       headline.querySelectorAll<HTMLElement>('[data-headline-line]'),
     );
-    const lineContentElements = Array.from(
-      headline.querySelectorAll<HTMLElement>(
-        '[data-headline-line-content]',
-      ),
-    );
     if (prefersReducedMotion()) {
       lineElements.forEach((line) =>
         line.classList.add('headline-line-loaded'),
       );
-      gsap.set(lineContentElements, { yPercent: 0 });
       return () => {
         lineElements.forEach((line) =>
           line.classList.remove('headline-line-loaded'),
@@ -64,7 +58,7 @@ export function AnimatedHeadline({
       '(hover: hover) and (pointer: fine)',
     ).matches;
     let pointerIsOverHeadline = false;
-    let loadComplete = false;
+    const loadComplete = true;
     let headlineBounds = {
       left: 0,
       top: 0,
@@ -182,28 +176,7 @@ export function AnimatedHeadline({
     };
     resetPointerMotionRef.current = resetPointerMotion;
 
-    const context = gsap.context(() => {
-      const loadTimeline = gsap.timeline({
-        onComplete: () => {
-          loadComplete = true;
-          refreshBounds();
-        },
-      });
-      lineElements.forEach((line, lineIndex) => {
-        loadTimeline.fromTo(
-          lineContentElements[lineIndex],
-          { yPercent: 100 },
-          {
-            yPercent: 0,
-            duration: 1,
-            ease: 'expo.out',
-            onComplete: () =>
-              line.classList.add('headline-line-loaded'),
-          },
-          lineIndex * 0.12,
-        );
-      });
-    }, headline);
+    const context = gsap.context(() => {}, headline);
 
     let removeListeners = () => {};
     if (prefersDesktopMouse) {
@@ -306,7 +279,7 @@ export function AnimatedHeadline({
         line.classList.remove('headline-line-loaded'),
       );
     };
-  }, [animationsEnabled, pointer, subscribe]);
+  }, [pointerEffectsEnabled, pointer, subscribe]);
 
   useLayoutEffect(() => {
     menuOpenRef.current = menuOpen;
@@ -319,7 +292,6 @@ export function AnimatedHeadline({
     <h1
       ref={headlineRef}
       aria-label={lines.join(' ')}
-      style={animationsEnabled ? undefined : { opacity: 0 }}
       className="opening-headline absolute inset-x-0 top-[22%] cursor-default select-none font-project-list leading-[0.95] font-normal tracking-[-0.03em]"
     >
       {lines.map((line, lineIndex) => {
@@ -334,11 +306,11 @@ export function AnimatedHeadline({
           <span
             key={`${lineIndex}-${line}`}
             data-headline-line
-            className={`${lineClass} headline-line block overflow-hidden whitespace-nowrap`}
+            className={`${lineClass} hero-line headline-line block overflow-hidden whitespace-nowrap`}
           >
             <span
               data-headline-line-content
-              className="inline-block whitespace-nowrap"
+              className="hero-line-content inline-block whitespace-nowrap"
             >
               {line.split(' ').map((word, wordIndex, words) => (
                 <Fragment key={`${wordIndex}-${word}`}>

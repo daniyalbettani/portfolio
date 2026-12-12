@@ -7,12 +7,40 @@
   height: 100svh;
   overflow: hidden;
   box-sizing: border-box;
-  background: #161513;
+  background: transparent;
   color: #ede8df;
 }
 
 html {
   scrollbar-gutter: stable;
+}
+
+.loader-transition-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #161513;
+}
+
+.loader.is-transitioning .loader-screen {
+  background: transparent;
+}
+
+.loader.is-transitioning .loader-hello,
+.loader.is-transitioning .loader-world {
+  opacity: 0;
 }
 
 .loader-center {

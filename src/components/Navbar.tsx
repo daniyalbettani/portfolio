@@ -20,13 +20,11 @@ type Theme = 'light' | 'dark';
 interface NavbarProps {
   overlayRef: RefObject<HTMLDivElement | null>;
   onMenuOpenChange: (open: boolean) => void;
-  loaderActive: boolean;
 }
 
 export function Navbar({
   overlayRef,
   onMenuOpenChange,
-  loaderActive,
 }: NavbarProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -639,13 +637,7 @@ export function Navbar({
           if (desiredOpenRef.current) closeMenu();
           else openMenu();
         }}
-        data-loader-menu
-        style={
-          loaderActive
-            ? { opacity: 0, transform: 'scale(0.8)' }
-            : undefined
-        }
-        className={`action-pill pointer-events-auto fixed top-7 right-7 z-[220] ${
+        className={`menu-pill action-pill pointer-events-auto fixed top-7 right-7 z-[220] ${
           isOpen ? 'is-open' : ''
         }`}
       >

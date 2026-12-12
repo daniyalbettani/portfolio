@@ -20,7 +20,11 @@ import { AchievementsSection } from './components/AchievementsSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { Footer } from './components/Footer';
 import { JourneySection } from './components/JourneySection';
-import { Loader } from './components/Loader';
+import {
+  LOADER_DONE_EVENT,
+  LOADER_DIVE_START_EVENT,
+  Loader,
+} from './components/Loader';
 import { Navbar } from './components/Navbar';
 import { OpeningSection } from './components/OpeningSection';
 import { PhotoHero } from './components/PhotoHero';
@@ -39,12 +43,118 @@ const projectTransitionKey = 'transitionFromHome';
 
 export function App() {
   const transitionOverlayRef = useRef<HTMLDivElement>(null);
+  const pageWrapperRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [loaderVisible, setLoaderVisible] = useState(true);
-  const [openingRevealStarted, setOpeningRevealStarted] = useState(false);
+  const [loaderDone, setLoaderDone] = useState(false);
+  const [heroEntranceComplete, setHeroEntranceComplete] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useLayoutEffect(() => {
+    const pageWrapper = pageWrapperRef.current;
+    if (!pageWrapper) return;
+
+    const context = gsap.context(() => {
+      gsap.set(
+        pageWrapper.querySelectorAll<HTMLElement>('.hero-line-content'),
+        { yPercent: 110 },
+      );
+    }, pageWrapper);
+    let entranceStarted = false;
+
+    context.add('runEntrance', () => {
+      const name = pageWrapper.querySelector<HTMLElement>('.hero-name');
+      const menu = pageWrapper.querySelector<HTMLElement>('.menu-pill');
+      const talk = pageWrapper.querySelector<HTMLElement>('.lets-talk');
+      const lineWrappers = Array.from(
+        pageWrapper.querySelectorAll<HTMLElement>('.hero-line'),
+      );
+      const lineContents = Array.from(
+        pageWrapper.querySelectorAll<HTMLElement>('.hero-line-content'),
+      );
+
+      if (!name || !menu || !talk || lineContents.length !== 3) {
+        setHeroEntranceComplete(true);
+        return;
+      }
+
+      const reducedMotion = prefersReducedMotion();
+      if (reducedMotion) {
+        gsap.set([name, menu, talk], {
+          clearProps: 'transform,opacity',
+        });
+        gsap.set(lineContents, { clearProps: 'transform' });
+        lineWrappers.forEach((line) =>
+          line.classList.add('headline-line-loaded'),
+        );
+        setHeroEntranceComplete(true);
+        return;
+      }
+
+      const timeline = gsap.timeline({
+        onComplete: () => {
+          lineWrappers.forEach((line) =>
+            line.classList.add('headline-line-loaded'),
+          );
+          setHeroEntranceComplete(true);
+        },
+      });
+
+      timeline.fromTo(
+        name,
+        { opacity: 0, immediateRender: false },
+        {
+          opacity: 1,
+          duration: 0.6,
+          ease: 'power1.out',
+          clearProps: 'opacity',
+        },
+        0,
+      );
+      timeline.fromTo(
+        [menu, talk],
+        { scale: 0.85, opacity: 0, immediateRender: false },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.6,
+          ease: 'back.out(1.7)',
+          stagger: 0.1,
+          clearProps: 'transform,opacity',
+        },
+        0.6,
+      );
+      timeline.fromTo(
+        lineContents,
+        { yPercent: 110, immediateRender: false },
+        {
+          yPercent: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: 0.12,
+          clearProps: 'transform',
+        },
+        1.2,
+      );
+    });
+
+    const handleDiveStart = () => {
+      if (entranceStarted) return;
+      entranceStarted = true;
+      context.runEntrance();
+    };
+    const handleLoaderDone = () => setLoaderDone(true);
+
+    window.addEventListener(LOADER_DIVE_START_EVENT, handleDiveStart);
+    window.addEventListener(LOADER_DONE_EVENT, handleLoaderDone);
+    return () => {
+      window.removeEventListener(LOADER_DIVE_START_EVENT, handleDiveStart);
+      window.removeEventListener(LOADER_DONE_EVENT, handleLoaderDone);
+      context.revert();
+    };
+  }, []);
 
   useEffect(() => {
     const refreshTriggers = () => ScrollTrigger.refresh();
@@ -168,18 +278,14 @@ export function App() {
   };
 
   return (
-    <div
-      className={`min-h-screen overflow-x-clip ${
-        loaderVisible ? 'overflow-y-hidden' : ''
-      }`}
-    >
+    <div className="min-h-screen overflow-x-clip">
       <div
-        className="min-h-screen overflow-x-clip bg-bg text-text"
+        ref={pageWrapperRef}
+        className="app-page-wrapper min-h-screen overflow-x-clip bg-bg text-text"
       >
         <Navbar
           overlayRef={transitionOverlayRef}
           onMenuOpenChange={setMenuOpen}
-          loaderActive={loaderVisible}
         />
         <Routes>
           <Route
@@ -191,8 +297,8 @@ export function App() {
                 onTalkNavigate={handleTalkNavigate}
                 menuOpen={menuOpen}
                 transitioning={transitioning}
-                animationsEnabled={openingRevealStarted}
-                loaderActive={loaderVisible}
+                pointerEffectsEnabled={heroEntranceComplete}
+                photoHeroEnabled={loaderDone && !loaderVisible}
               />
             }
           />
@@ -217,10 +323,8 @@ export function App() {
       </div>
       {loaderVisible && (
         <Loader
-          onComplete={() => {
-            setOpeningRevealStarted(true);
-            setLoaderVisible(false);
-          }}
+          pageWrapperRef={pageWrapperRef}
+          onComplete={() => setLoaderVisible(false)}
         />
       )}
     </div>
@@ -241,8 +345,8 @@ interface HomePageProps {
   ) => void;
   menuOpen: boolean;
   transitioning: boolean;
-  animationsEnabled: boolean;
-  loaderActive: boolean;
+  pointerEffectsEnabled: boolean;
+  photoHeroEnabled: boolean;
 }
 
 function HomePage({
@@ -251,8 +355,8 @@ function HomePage({
   onTalkNavigate,
   menuOpen,
   transitioning,
-  animationsEnabled,
-  loaderActive,
+  pointerEffectsEnabled,
+  photoHeroEnabled,
 }: HomePageProps) {
   const homeRef = useRef<HTMLDivElement>(null);
   const cleanupFrameRef = useRef<number | null>(null);
@@ -331,10 +435,9 @@ function HomePage({
         <OpeningSection
           onTalk={(event) => onTalkNavigate(event, scrollTo)}
           menuOpen={menuOpen}
-          animationsEnabled={animationsEnabled}
-          loaderActive={loaderActive}
+          pointerEffectsEnabled={pointerEffectsEnabled}
         />
-        <PhotoHero animationsEnabled={!loaderActive} />
+        <PhotoHero animationsEnabled={photoHeroEnabled} />
         <AboutSection />
         <ProjectsSection
           onProjectNavigate={onProjectNavigate}

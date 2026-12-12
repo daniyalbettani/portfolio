@@ -16,14 +16,33 @@
 }
 
 .opening-headline {
-  font-size: max(
-    0px,
-    min(
-      11.5vw,
-      calc((100svh - 190px) / 2.85),
-      calc((78svh - 92px) / 2.85)
-    )
-  );
+  font-size: min(11vw, 17vh);
+}
+
+html.is-loading body,
+html.is-loading #root {
+  background-color: #ede8df;
+}
+
+html.is-loading .app-page-wrapper,
+html.is-loading .app-page-wrapper * {
+  visibility: hidden !important;
+}
+
+html.is-loading .app-page-wrapper {
+  background-color: #ede8df;
+}
+
+html.is-loading .hero-name,
+html.is-loading .menu-pill,
+html.is-loading .lets-talk,
+html.is-loading .hero-line {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.app-page-wrapper {
+  transform-origin: center top;
 }
 
 .headline-line-loaded {
