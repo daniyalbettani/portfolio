@@ -10,7 +10,6 @@ interface LoaderProps {
 }
 
 const HARD_STOP_MS = 6200;
-const DIGIT_COLUMN_LENGTHS = [2, 11, 101] as const;
 
 export function Loader({ onComplete }: LoaderProps) {
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -21,10 +20,9 @@ export function Loader({ onComplete }: LoaderProps) {
   const barRef = useRef<HTMLDivElement>(null);
   const barFillRef = useRef<HTMLElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
-  const digitWindowRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const digitColumnRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const onCompleteRef = useRef(onComplete);
   const lastProgressRef = useRef(0);
+  const lastDisplayedCounterRef = useRef(-1);
   const [counterValue, setCounterValue] = useState(0);
   const { pauseScroll } = useSiteMotion();
 
@@ -72,8 +70,6 @@ export function Loader({ onComplete }: LoaderProps) {
     const reducedMotion = prefersReducedMotion();
     const context = gsap.context(() => {});
     const progress = { value: 0 };
-    const lastDigits = [-1, -1, -1];
-
     const lockScroll = () => {
       pauseScroll(true);
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -107,12 +103,6 @@ export function Loader({ onComplete }: LoaderProps) {
       queueMicrotask(() => window.dispatchEvent(new Event('loader:done')));
     };
 
-    const digitPositions = (value: number) => [
-      Math.floor(value / 100),
-      Math.floor(value / 10),
-      value,
-    ];
-
     context.add('renderProgress', (value: number) => {
       if (!active) return;
       const boundedValue = Math.max(
@@ -126,26 +116,10 @@ export function Loader({ onComplete }: LoaderProps) {
       });
 
       const displayedValue = Math.floor(boundedValue);
-      setCounterValue(displayedValue);
-      digitPositions(displayedValue).forEach((position, index) => {
-        if (lastDigits[index] === position) return;
-        lastDigits[index] = position;
-
-        const digitWindow = digitWindowRefs.current[index];
-        const column = digitColumnRefs.current[index];
-        if (!digitWindow || !column) return;
-        const digitHeight = digitWindow.offsetHeight;
-        if (digitHeight <= 0) {
-          throw new Error('Unable to measure a loader counter digit.');
-        }
-
-        gsap.to(column, {
-          y: -(position * digitHeight),
-          duration: reducedMotion ? 0 : 0.04,
-          ease: 'power1.out',
-          overwrite: true,
-        });
-      });
+      if (lastDisplayedCounterRef.current !== displayedValue) {
+        lastDisplayedCounterRef.current = displayedValue;
+        setCounterValue(displayedValue);
+      }
     });
 
     const renderProgress = (value: number) => {
@@ -436,31 +410,9 @@ export function Loader({ onComplete }: LoaderProps) {
         className="counter"
         aria-label={`Loading ${counterDigits} percent`}
       >
-        {[100, 10, 1].map((place, index) => (
-          <span
-            className="counter-digit"
-            key={place}
-            ref={(element) => {
-              digitWindowRefs.current[index] = element;
-            }}
-          >
-            <span
-              className="counter-column"
-              ref={(element) => {
-                digitColumnRefs.current[index] = element;
-              }}
-            >
-              {Array.from(
-                { length: DIGIT_COLUMN_LENGTHS[index] },
-                (_, position) => (
-                  <span className="counter-number" key={position}>
-                    {index === 0 ? position : position % 10}
-                  </span>
-                ),
-              )}
-            </span>
-          </span>
-        ))}
+        <span className="counter-value" aria-hidden="true">
+          {counterDigits}
+        </span>
       </div>
     </div>
   );

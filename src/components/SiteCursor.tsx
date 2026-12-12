@@ -49,6 +49,7 @@ export function SiteCursor() {
         scaleX(1);
         scaleY(1);
         cursor.classList.remove('site-cursor--hover');
+        cursor.classList.remove('site-cursor--heading');
         return;
       }
 
@@ -60,6 +61,7 @@ export function SiteCursor() {
         target !== null;
       const overFooterLink =
         inFooter && target?.closest('a, button') !== null;
+      const overHeadline = Boolean(target?.closest('.opening-headline'));
       const overHeroTarget = Boolean(
         target?.closest('.opening-headline, .menu-pill, .lets-talk'),
       );
@@ -70,6 +72,7 @@ export function SiteCursor() {
         'site-cursor--hover',
         overFooterLink || overHeroTarget,
       );
+      cursor.classList.toggle('site-cursor--heading', overHeadline);
       if (inFooter !== wasInFooter && footer) {
         cursor.style.color = getComputedStyle(footer).color;
       }
@@ -85,6 +88,7 @@ export function SiteCursor() {
       gsap.set(cursor, { clearProps: 'transform,opacity' });
       cursor.classList.remove('site-cursor--footer');
       cursor.classList.remove('site-cursor--hover');
+      cursor.classList.remove('site-cursor--heading');
       cursor.style.removeProperty('color');
     };
   }, [subscribe]);

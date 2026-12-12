@@ -78,8 +78,7 @@
   bottom: 20px;
   left: 28px;
   z-index: 2;
-  display: flex;
-  align-items: flex-end;
+  display: block;
   color: #ede8df;
   font-family: 'Inter Tight', sans-serif;
   font-size: clamp(5rem, 14vw, 12rem);
@@ -90,38 +89,12 @@
   white-space: nowrap;
 }
 
-.counter-digit {
-  position: relative;
-  display: inline-block;
-  width: 0.66em;
-  height: 1em;
-  overflow: hidden;
+.counter-value {
+  display: block;
+  width: 2.1em;
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
   line-height: 1;
-  text-align: center;
-}
-
-.counter-column {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  line-height: 1;
-  will-change: transform;
-}
-
-.counter-number {
-  display: block;
-  width: 100%;
-  height: 1em;
-  margin: 0;
-  padding: 0;
-  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {

@@ -306,7 +306,9 @@ export function AnimatedHeadline({
           <span
             key={`${lineIndex}-${line}`}
             data-headline-line
-            className={`${lineClass} hero-line headline-line block overflow-hidden whitespace-nowrap`}
+            className={`${lineClass} hero-line headline-line block cursor-default select-none overflow-hidden whitespace-nowrap ${
+              lineIndex === 2 ? 'leading-[1.15] pb-[0.15em]' : ''
+            }`}
           >
             <span
               data-headline-line-content
