@@ -19,13 +19,22 @@
   font-size: min(11vw, 17vh);
 }
 
-html.is-loading body,
-html.is-loading #root {
+html.is-loading body {
+  background-color: #161513;
+}
+
+html.is-loading body.loader-mounted,
+html.is-loading body.loader-mounted #root {
   background-color: #ede8df;
 }
 
-html.is-loading .app-page-wrapper,
-html.is-loading .app-page-wrapper * {
+body.loader-mounted,
+body.loader-mounted #root,
+body.loader-mounted .app-page-wrapper {
+  background-color: #ede8df;
+}
+
+html.is-loading .app-page-wrapper > * {
   visibility: hidden !important;
 }
 
@@ -255,6 +264,10 @@ html.is-loading .hero-line {
 
 .site-cursor {
   background-color: rgb(22 21 19 / 25%);
+}
+
+.site-cursor--hover:not(.site-cursor--footer) {
+  background-color: rgb(22 21 19 / 45%);
 }
 
 .site-cursor--footer {

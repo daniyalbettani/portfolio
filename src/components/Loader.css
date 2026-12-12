@@ -2,71 +2,50 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  width: 100vw;
-  height: 100vh;
-  height: 100svh;
   overflow: hidden;
-  box-sizing: border-box;
-  background: transparent;
   color: #ede8df;
 }
 
-html {
-  scrollbar-gutter: stable;
-}
-
-.loader-transition-svg {
+.loader-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  opacity: 0;
+  background: #161513;
   pointer-events: none;
 }
 
-.loader-screen {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: #161513;
-}
-
-.loader.is-transitioning .loader-screen {
-  background: transparent;
-}
-
-.loader.is-transitioning .loader-hello,
-.loader.is-transitioning .loader-world {
-  opacity: 0;
+.loader--finished .loader-bg,
+.loader--finished .loader-center,
+.loader--finished .counter {
+  opacity: 0 !important;
 }
 
 .loader-center {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0;
 }
 
-.loader-hello {
-  width: clamp(220px, 38vw, 520px);
+.hello {
+  width: clamp(240px, 38vw, 540px);
   flex: 0 0 auto;
   clip-path: inset(-10% 100% -10% 0%);
-  filter: drop-shadow(0 0 14px rgb(237 232 223 / 25%));
 }
 
-.loader-hello svg {
+.hello svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.loader-world {
-  margin-top: 12px;
+.world {
+  display: flex;
+  margin-top: 14px;
   padding-left: 0.45em;
   color: #ede8df;
   font-family: 'Inter Tight', sans-serif;
@@ -77,7 +56,7 @@ html {
   white-space: nowrap;
 }
 
-.loader-bar {
+.bar {
   width: 220px;
   height: 3px;
   margin-top: 36px;
@@ -85,20 +64,20 @@ html {
   background: rgb(237 232 223 / 18%);
 }
 
-.loader-bar-fill {
+.bar i {
   display: block;
   width: 100%;
   height: 100%;
   background: #e58a66;
-  filter: drop-shadow(0 0 4px rgb(229 138 102 / 50%));
   transform: scaleX(0);
   transform-origin: left center;
 }
 
-.loader-counter {
+.counter {
   position: absolute;
   bottom: 20px;
   left: 28px;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   color: #ede8df;
@@ -111,49 +90,43 @@ html {
   white-space: nowrap;
 }
 
-.loader-digit {
+.counter-digit {
   position: relative;
   display: inline-block;
   width: 0.66em;
   height: 1em;
   overflow: hidden;
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
   line-height: 1;
   text-align: center;
 }
 
-.loader-digit-column {
+.counter-column {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
   width: 100%;
+  margin: 0;
+  padding: 0;
   line-height: 1;
   will-change: transform;
 }
 
-.loader-digit-number {
+.counter-number {
   display: block;
   width: 100%;
   height: 1em;
+  margin: 0;
+  padding: 0;
   line-height: 1;
 }
 
 @media (max-width: 640px) {
-  .loader-hello {
-    width: 70vw;
-  }
-
-  .loader-world {
-    font-size: 5vw;
-  }
-
-  .loader-bar {
-    width: 160px;
-  }
-
-  .loader-counter {
-    font-size: 22vw;
+  .counter {
+    bottom: 12px;
+    left: 16px;
   }
 }
-

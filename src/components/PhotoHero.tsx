@@ -94,9 +94,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
   const { subscribe } = useSiteMotion();
   const rootRef = useRef<HTMLElement>(null);
   const desktopStageRef = useRef<HTMLDivElement>(null);
+  const desktopBioRef = useRef<HTMLDivElement>(null);
   const portraitWrapRef = useRef<HTMLDivElement>(null);
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const mobileStageRef = useRef<HTMLDivElement>(null);
+  const mobileBioRef = useRef<HTMLDivElement>(null);
   const mobilePortraitRef = useRef<HTMLDivElement>(null);
   const mobileMarqueeRef = useRef<HTMLDivElement>(null);
 
@@ -134,6 +136,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           duration: 0.95,
           ease: 'power3.out',
           clearProps: 'opacity,scale,y',
+          scrollTrigger: {
+            trigger: desktopStageRef.current,
+            start: 'top 80%',
+            once: true,
+          },
         });
 
         gsap.from('.photo-hero-enter', {
@@ -144,6 +151,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           delay: 0.15,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: desktopBioRef.current,
+            start: 'top 90%',
+            once: true,
+          },
         });
 
         // Giant scrolling background text behind the portrait
@@ -239,6 +251,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           duration: 0.75,
           ease: 'power3.out',
           clearProps: 'opacity,scale,y',
+          scrollTrigger: {
+            trigger: mobileStageRef.current,
+            start: 'top 80%',
+            once: true,
+          },
         });
 
         gsap.from('.mobile-hero-enter', {
@@ -249,6 +266,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           delay: 0.1,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: mobileBioRef.current,
+            start: 'top 90%',
+            once: true,
+          },
         });
 
         if (mobileMarqueeRef.current) {
@@ -346,7 +368,10 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-48 bg-gradient-to-t from-bg via-bg/85 to-transparent"
         />
 
-        <div className="relative z-30 mx-auto -mt-12 w-full max-w-5xl px-6 lg:-mt-16">
+        <div
+          ref={desktopBioRef}
+          className="relative z-30 mx-auto -mt-12 w-full max-w-5xl px-6 lg:-mt-16"
+        >
           <HeroBio variant="desktop" />
         </div>
       </div>
@@ -403,7 +428,10 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-44 bg-gradient-to-t from-bg via-bg/90 to-transparent"
         />
 
-        <div className="relative z-30 mx-auto -mt-12 w-full max-w-xl px-6">
+        <div
+          ref={mobileBioRef}
+          className="relative z-30 mx-auto -mt-12 w-full max-w-xl px-6"
+        >
           <HeroBio variant="mobile" />
         </div>
       </div>

@@ -67,8 +67,8 @@ export function AnimatedHeadline({
     };
     const motion: LetterMotion[] = [];
     const quickToOptions = {
-      duration: 0.9,
-      ease: 'power3.out',
+      duration: 0.42,
+      ease: 'power2.out',
       overwrite: 'auto' as const,
     };
     const createQuickTos = (letter: LetterMotion) => {
@@ -150,9 +150,9 @@ export function AnimatedHeadline({
         rotation: 0,
         scaleX: 1,
         scaleY: 1,
-        duration: 1.2,
-        ease: 'elastic.out(1, 0.6)',
-        stagger: { each: 0.012, from: 'center' },
+        duration: 0.8,
+        ease: 'elastic.out(1, 0.8)',
+        stagger: { each: 0.008, from: 'center' },
         overwrite: 'auto',
       });
     };
@@ -233,11 +233,11 @@ export function AnimatedHeadline({
             const proximity = gsap.utils.clamp(
               0,
               1,
-              1 - distance / 260,
+              1 - distance / 200,
             );
             const strength =
               proximity * proximity * (3 - 2 * proximity);
-            const moveDistance = Math.min(30 * strength, distance);
+            const moveDistance = Math.min(12 * strength, distance);
             const moveScale = distance > 0 ? moveDistance / distance : 0;
             const rotationDirection =
               Math.sign(Math.sin(seed * 12.9898)) || 1;
@@ -245,11 +245,11 @@ export function AnimatedHeadline({
             x(vectorX * moveScale);
             y(
               vectorY * moveScale +
-                Math.sin(seed * 7.233) * 5 * strength,
+                Math.sin(seed * 7.233) * 2 * strength,
             );
-            rotation(rotationDirection * 4 * strength);
-            scaleX(1 + 0.08 * strength);
-            scaleY(1 + 0.08 * strength);
+            rotation(rotationDirection * 1.5 * strength);
+            scaleX(1 + 0.03 * strength);
+            scaleY(1 + 0.03 * strength);
           },
         );
       };

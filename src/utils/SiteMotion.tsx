@@ -25,6 +25,7 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
     if (prefersReducedMotion()) return;
 
     const lenis = new Lenis({ duration: 1.2 });
+    lenis.scrollTo(0, { immediate: true, force: true });
     lenisRef.current = lenis;
     if (scrollPaused.current) lenis.stop();
     const runLenisFrame = (time: number) => lenis.raf(time * 1000);
@@ -62,20 +63,25 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
       scheduleNotification();
     };
 
-    const handlePointerOut = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || event.relatedTarget !== null) return;
+    const markPointerOutside = () => {
       pointer.current.inside = false;
       scheduleNotification();
+    };
+    const handlePointerOut = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.relatedTarget !== null) return;
+      markPointerOutside();
     };
 
     window.addEventListener('pointermove', handlePointerMove, {
       passive: true,
     });
     window.addEventListener('pointerout', handlePointerOut);
+    document.addEventListener('mouseleave', markPointerOutside);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerout', handlePointerOut);
+      document.removeEventListener('mouseleave', markPointerOutside);
       if (frameId) window.cancelAnimationFrame(frameId);
     };
   }, []);

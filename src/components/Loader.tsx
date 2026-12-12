@@ -1,51 +1,31 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
 import gsap from 'gsap';
 import { HELLO_PATH, HELLO_VIEWBOX } from './helloPath';
 import { prefersReducedMotion } from '../utils/motion';
 import { useSiteMotion } from '../utils/useSiteMotion';
 import './Loader.css';
 
-export const LOADER_DONE_EVENT = 'portfolio:loader-done';
-export const LOADER_DIVE_START_EVENT = 'portfolio:loader-dive-start';
-
 interface LoaderProps {
-  pageWrapperRef: RefObject<HTMLDivElement | null>;
   onComplete: () => void;
 }
 
-interface Viewport {
-  width: number;
-  height: number;
-}
-
 const HARD_STOP_MS = 6200;
-const DIGIT_COUNT = 10;
-const [HELLO_MIN_X, HELLO_MIN_Y, HELLO_VIEWBOX_WIDTH, HELLO_VIEWBOX_HEIGHT] =
-  HELLO_VIEWBOX.split(/[,\s]+/).map(Number);
+const DIGIT_COLUMN_LENGTHS = [2, 11, 101] as const;
 
-export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
+export function Loader({ onComplete }: LoaderProps) {
   const loaderRef = useRef<HTMLDivElement>(null);
-  const screenRef = useRef<HTMLDivElement>(null);
+  const backgroundRef = useRef<HTMLDivElement>(null);
+  const centerRef = useRef<HTMLDivElement>(null);
   const helloRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLDivElement>(null);
   const barFillRef = useRef<HTMLElement>(null);
-  const transitionSvgRef = useRef<SVGSVGElement>(null);
-  const charcoalRectRef = useRef<SVGRectElement>(null);
-  const cutoutRef = useRef<SVGGElement>(null);
-  const maskHelloRef = useRef<SVGPathElement>(null);
-  const maskWorldRef = useRef<SVGTextElement>(null);
-  const worldORef = useRef<SVGTSpanElement>(null);
+  const counterRef = useRef<HTMLDivElement>(null);
   const digitWindowRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const digitColumnRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const onCompleteRef = useRef(onComplete);
+  const lastProgressRef = useRef(0);
   const [counterValue, setCounterValue] = useState(0);
-  const [viewport, setViewport] = useState<Viewport>(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
   const { pauseScroll } = useSiteMotion();
 
   useEffect(() => {
@@ -54,83 +34,51 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
 
   useLayoutEffect(() => {
     const loader = loaderRef.current;
-    const screen = screenRef.current;
+    const background = backgroundRef.current;
+    const center = centerRef.current;
     const hello = helloRef.current;
     const world = worldRef.current;
     const bar = barRef.current;
-    const counter = counterRef.current;
     const barFill = barFillRef.current;
-    const transitionSvg = transitionSvgRef.current;
-    const charcoalRect = charcoalRectRef.current;
-    const cutout = cutoutRef.current;
-    const maskHello = maskHelloRef.current;
-    const maskWorld = maskWorldRef.current;
-    const worldO = worldORef.current;
-    const pageWrapper = pageWrapperRef.current;
+    const counter = counterRef.current;
+
     if (
       !loader ||
-      !screen ||
+      !background ||
+      !center ||
       !hello ||
       !world ||
       !bar ||
-      !counter ||
       !barFill ||
-      !transitionSvg ||
-      !charcoalRect ||
-      !cutout ||
-      !maskHello ||
-      !maskWorld ||
-      !worldO ||
-      !pageWrapper
+      !counter
     ) {
       return;
     }
 
     const previousBodyOverflow = document.body.style.overflow;
     const previousDocumentOverflow = document.documentElement.style.overflow;
+    let active = true;
     let scrollLocked = false;
     let loaderDoneSent = false;
-    let active = true;
     let windowLoaded = document.readyState === 'complete';
     let fontsReady = false;
-    let assetsReady = false;
-    let progressReady = false;
     let writingComplete = false;
+    let progressReady = false;
     let finalProgressStarted = false;
-    let transitionStarted = false;
     let hardStopTimer = 0;
     let creepTimer = 0;
+    let openingDelayTimer = 0;
     let windowLoadHandler: (() => void) | null = null;
     const reducedMotion = prefersReducedMotion();
-    const context = gsap.context(() => {}, loader);
+    const context = gsap.context(() => {});
     const progress = { value: 0 };
     const lastDigits = [-1, -1, -1];
 
-    const syncLoaderBounds = () => {
-      const nextViewport = {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      };
-      loader.style.width = `${nextViewport.width}px`;
-      loader.style.height = `${nextViewport.height}px`;
-      transitionSvg.setAttribute(
-        'viewBox',
-        `0 0 ${nextViewport.width} ${nextViewport.height}`,
-      );
-      transitionSvg.setAttribute('width', String(nextViewport.width));
-      transitionSvg.setAttribute('height', String(nextViewport.height));
-      charcoalRect.setAttribute('width', String(nextViewport.width));
-      charcoalRect.setAttribute('height', String(nextViewport.height));
-      setViewport(nextViewport);
-    };
-
     const lockScroll = () => {
-      if (window.location.pathname === '/') {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
+      pauseScroll(true);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
-      pauseScroll(true);
       scrollLocked = true;
     };
 
@@ -142,47 +90,59 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
       pauseScroll(false);
     };
 
-    const markLoaderDone = () => {
-      if (loaderDoneSent) return;
-      loaderDoneSent = true;
-      document.documentElement.classList.remove('is-loading');
-      restoreScroll();
-      window.dispatchEvent(new Event(LOADER_DONE_EVENT));
-    };
-
     const finishLoader = () => {
       if (!active) return;
       active = false;
+      loader.classList.add('loader--finished');
+      document.body.classList.remove('loader-mounted');
       restoreScroll();
+      releaseHero();
       onCompleteRef.current();
     };
 
-    const digitParts = (value: number) => [
-      Math.floor(value / 100) % 10,
-      Math.floor(value / 10) % 10,
-      value % 10,
+    const releaseHero = () => {
+      if (loaderDoneSent) return;
+      loaderDoneSent = true;
+      document.documentElement.classList.remove('is-loading');
+      queueMicrotask(() => window.dispatchEvent(new Event('loader:done')));
+    };
+
+    const digitPositions = (value: number) => [
+      Math.floor(value / 100),
+      Math.floor(value / 10),
+      value,
     ];
 
     context.add('renderProgress', (value: number) => {
+      if (!active) return;
+      const boundedValue = Math.max(
+        lastProgressRef.current,
+        Math.min(100, Math.max(0, value)),
+      );
+      lastProgressRef.current = boundedValue;
       gsap.set(barFill, {
-        scaleX: value / 100,
+        scaleX: boundedValue / 100,
         transformOrigin: 'left center',
       });
 
-      const displayedValue = Math.floor(value);
+      const displayedValue = Math.floor(boundedValue);
       setCounterValue(displayedValue);
-      digitParts(displayedValue).forEach((digit, index) => {
-        if (lastDigits[index] === digit) return;
-        lastDigits[index] = digit;
+      digitPositions(displayedValue).forEach((position, index) => {
+        if (lastDigits[index] === position) return;
+        lastDigits[index] = position;
 
         const digitWindow = digitWindowRefs.current[index];
         const column = digitColumnRefs.current[index];
         if (!digitWindow || !column) return;
+        const digitHeight = digitWindow.offsetHeight;
+        if (digitHeight <= 0) {
+          throw new Error('Unable to measure a loader counter digit.');
+        }
 
         gsap.to(column, {
-          y: -digit * digitWindow.getBoundingClientRect().height,
-          duration: reducedMotion ? 0 : 0.35,
-          ease: 'power2.out',
+          y: -(position * digitHeight),
+          duration: reducedMotion ? 0 : 0.04,
+          ease: 'power1.out',
           overwrite: true,
         });
       });
@@ -192,171 +152,118 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
       context.renderProgress(value);
     };
 
-    context.add('startReducedMotion', () => {
+    context.add('markReducedMotionDone', () => {
       progress.value = 100;
       renderProgress(100);
-      markLoaderDone();
-      window.dispatchEvent(new Event(LOADER_DIVE_START_EVENT));
+      gsap.set(hello, { clipPath: 'inset(-10% 0% -10% 0%)' });
+      gsap.set([world, bar], { opacity: 1, y: 0 });
       gsap.to(loader, {
         opacity: 0,
-        duration: 0.5,
+        duration: 1,
         ease: 'power1.out',
+        clearProps: 'opacity',
         onComplete: finishLoader,
       });
     });
 
-    context.add('beginTransition', () => {
-      if (transitionStarted) return;
-      transitionStarted = true;
-
-      const helloBounds = hello.getBoundingClientRect();
-      const worldBounds = world.getBoundingClientRect();
-      const currentViewport = {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      };
-      if (
-        helloBounds.width <= 0 ||
-        helloBounds.height <= 0 ||
-        worldBounds.width <= 0 ||
-        worldBounds.height <= 0
-      ) {
-        throw new Error('Unable to measure loader words for the reveal mask.');
+    context.add('beginOpening', () => {
+      const oLetter = document.querySelector<HTMLElement>('.o-letter');
+      if (!oLetter) {
+        throw new Error('Unable to find the O letter for the loader opening.');
       }
 
-      transitionSvg.setAttribute(
-        'viewBox',
-        `0 0 ${currentViewport.width} ${currentViewport.height}`,
-      );
-      transitionSvg.setAttribute('width', String(currentViewport.width));
-      transitionSvg.setAttribute('height', String(currentViewport.height));
-      charcoalRect.setAttribute('width', String(currentViewport.width));
-      charcoalRect.setAttribute('height', String(currentViewport.height));
-
-      const helloScaleX = helloBounds.width / HELLO_VIEWBOX_WIDTH;
-      const helloScaleY = helloBounds.height / HELLO_VIEWBOX_HEIGHT;
-      maskHello.setAttribute(
-        'transform',
-        `translate(${helloBounds.left} ${helloBounds.top}) ` +
-          `scale(${helloScaleX} ${helloScaleY}) ` +
-          `translate(${-HELLO_MIN_X} ${-HELLO_MIN_Y})`,
-      );
-
-      const worldStyle = window.getComputedStyle(world);
-      const fontSize = Number.parseFloat(worldStyle.fontSize);
-      const paddingLeft = Number.parseFloat(worldStyle.paddingLeft) || 0;
-      const textWidth = Math.max(0, worldBounds.width - paddingLeft);
-      maskWorld.setAttribute('x', String(worldBounds.left + paddingLeft));
-      maskWorld.setAttribute(
-        'y',
-        String(worldBounds.top + fontSize * 0.82),
-      );
-      maskWorld.setAttribute('font-size', worldStyle.fontSize);
-      maskWorld.setAttribute('font-family', worldStyle.fontFamily);
-      maskWorld.setAttribute('font-weight', worldStyle.fontWeight);
-      maskWorld.setAttribute('letter-spacing', worldStyle.letterSpacing);
-      maskWorld.setAttribute('textLength', String(textWidth));
-      maskWorld.setAttribute('lengthAdjust', 'spacing');
-
-      const oBounds = worldO.getBBox();
-      if (oBounds.width <= 0 || oBounds.height <= 0) {
-        throw new Error('Unable to measure the O for the loader dive.');
+      const initialOBounds = oLetter.getBoundingClientRect();
+      if (initialOBounds.width <= 0 || initialOBounds.height <= 0) {
+        throw new Error('Unable to measure the O letter for the loader opening.');
       }
 
-      const origin = {
-        x: oBounds.x + oBounds.width * 0.08,
-        y: oBounds.y + oBounds.height / 2,
-      };
-      const strokeThickness = oBounds.width * 0.16;
-      const diveScale =
-        (Math.max(currentViewport.width, currentViewport.height) * 2.2) /
-        strokeThickness;
-      const dive = { scale: 1, rotation: 0 };
-      const updateCutoutTransform = () => {
-        cutout.setAttribute(
-          'transform',
-          `translate(${origin.x} ${origin.y}) ` +
-            `rotate(${dive.rotation}) scale(${dive.scale}) ` +
-            `translate(${-origin.x} ${-origin.y})`,
-        );
+      const radius = { value: 0 };
+      const openingProgress = { value: 0 };
+      const updateOpening = (r: number) => {
+        const oBounds = oLetter.getBoundingClientRect();
+        const letterSpacing =
+          Number.parseFloat(getComputedStyle(oLetter).letterSpacing) || 0;
+        // The text box includes trailing letter-spacing; center the glyph instead.
+        const glyphWidth = Math.max(0, oBounds.width - letterSpacing);
+        const cx = oBounds.left + glyphWidth / 2;
+        const cy = oBounds.top + oBounds.height / 2;
+        const gradient =
+          `radial-gradient(circle at ${cx}px ${cy}px, ` +
+          `transparent ${r}px, #000 ${r + 1}px)`;
+        background.style.setProperty('mask-image', gradient);
+        background.style.setProperty('-webkit-mask-image', gradient);
+        background.style.setProperty('mask-repeat', 'no-repeat');
+        background.style.setProperty('-webkit-mask-repeat', 'no-repeat');
+        background.style.setProperty('mask-size', '100% 100%');
+        background.style.setProperty('-webkit-mask-size', '100% 100%');
+        center.style.setProperty('mask-image', gradient);
+        center.style.setProperty('-webkit-mask-image', gradient);
+        center.style.setProperty('mask-repeat', 'no-repeat');
+        center.style.setProperty('-webkit-mask-repeat', 'no-repeat');
+        center.style.setProperty('mask-size', '100% 100%');
+        center.style.setProperty('-webkit-mask-size', '100% 100%');
       };
 
-      loader.classList.add('is-transitioning');
-      loader.style.pointerEvents = 'auto';
-      gsap.set([transitionSvg, charcoalRect], { opacity: 1 });
-      gsap.set([hello, world], { opacity: 0 });
-
-      const diveStart = 0.65;
-      const timeline = gsap.timeline({
+      updateOpening(0);
+      const secondTweenStart = 0.45;
+      const opening = gsap.timeline({
         onComplete: () => {
-          gsap.set(pageWrapper, { clearProps: 'transform,opacity' });
           finishLoader();
         },
       });
-      timeline.to(
+
+      opening.to(
         [bar, counter],
         {
           opacity: 0,
-          duration: 0.35,
+          duration: 0.4,
           ease: 'power1.out',
         },
         0,
       );
-      timeline.call(
-        () => {
-          loader.style.pointerEvents = 'none';
-          window.setTimeout(
-            () => window.dispatchEvent(new Event(LOADER_DIVE_START_EVENT)),
-            0,
-          );
-        },
-        [],
-        diveStart,
-      );
-      timeline.fromTo(
-        dive,
-        { scale: 1, rotation: 0 },
+      opening.to(
+        radius,
         {
-          scale: diveScale,
-          rotation: 6,
-          duration: 1.6,
-          ease: 'expo.inOut',
-          onUpdate: updateCutoutTransform,
+          value: initialOBounds.height * 0.3,
+          duration: 0.45,
+          ease: 'power2.out',
+          onUpdate: () => updateOpening(radius.value),
         },
-        diveStart,
+        0,
       );
-      timeline.fromTo(
-        pageWrapper,
-        { scale: 1.06, opacity: 0.85 },
+      opening.to(
+        openingProgress,
         {
-          scale: 1,
-          opacity: 1,
-          duration: 1.6,
-          ease: 'power1.inOut',
-          clearProps: 'transform,opacity',
+          value: 1,
+          duration: 1.7,
+          ease: 'power3.inOut',
+          onUpdate: () => {
+            const oBounds = oLetter.getBoundingClientRect();
+            const initialRadius = oBounds.height * 0.3;
+            const finalRadius =
+              Math.hypot(window.innerWidth, window.innerHeight) * 1.05;
+            radius.value =
+              initialRadius +
+              (finalRadius - initialRadius) * openingProgress.value;
+            updateOpening(radius.value);
+          },
         },
-        diveStart,
+        secondTweenStart,
       );
-      timeline.to(
-        charcoalRect,
-        {
-          opacity: 0,
-          duration: 0.56,
-          ease: 'power1.out',
-        },
-        diveStart + 1.04,
-      );
-      timeline.call(markLoaderDone, [], diveStart + 0.88);
+      opening.call(releaseHero, [], secondTweenStart + 1.7 * 0.35);
+      opening.call(() => {
+        loader.style.pointerEvents = 'none';
+      });
     });
 
-    const startFinalProgress = () => {
+    context.add('startFinalProgress', () => {
       if (!active || finalProgressStarted) return;
       finalProgressStarted = true;
       if (hardStopTimer) window.clearTimeout(hardStopTimer);
       if (creepTimer) window.clearInterval(creepTimer);
 
       if (reducedMotion) {
-        context.startReducedMotion();
+        context.markReducedMotionDone();
         return;
       }
 
@@ -367,41 +274,40 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
         onUpdate: () => renderProgress(progress.value),
         onComplete: () => {
           renderProgress(100);
-          context.beginTransition();
+          openingDelayTimer = window.setTimeout(() => {
+            if (active) context.beginOpening();
+          }, 300);
         },
       });
-    };
+    });
 
     const maybeFinishProgress = () => {
       if (
         active &&
         progressReady &&
-        assetsReady &&
+        windowLoaded &&
+        fontsReady &&
         writingComplete &&
         !finalProgressStarted
       ) {
-        startFinalProgress();
+        context.startFinalProgress();
       }
     };
 
-    const updateAssetsReady = () => {
-      assetsReady = windowLoaded && fontsReady;
-      maybeFinishProgress();
-    };
-
     context.add('startWriting', () => {
-      gsap.set(world, { opacity: 0, y: 16 });
-      gsap.set(bar, { opacity: 0, y: 16 });
+      gsap.set(hello, { clipPath: 'inset(-10% 100% -10% 0%)' });
+      gsap.set([world, bar], { opacity: 0, y: 14 });
 
-      const timeline = gsap.timeline({
+      const revealStart = 0.3 + 2.4 * 0.7;
+      const writing = gsap.timeline({
         onComplete: () => {
           writingComplete = true;
           maybeFinishProgress();
         },
       });
-      timeline.fromTo(
+
+      writing.to(
         hello,
-        { clipPath: 'inset(-10% 100% -10% 0%)' },
         {
           clipPath: 'inset(-10% 0% -10% 0%)',
           duration: 2.4,
@@ -409,7 +315,7 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
         },
         0.3,
       );
-      timeline.to(
+      writing.to(
         [world, bar],
         {
           opacity: 1,
@@ -417,7 +323,7 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
           duration: 0.6,
           ease: 'power2.out',
         },
-        0.3 + 2.4 * 0.7,
+        revealStart,
       );
     });
 
@@ -429,7 +335,7 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
         onUpdate: () => renderProgress(progress.value),
         onComplete: () => {
           progressReady = true;
-          if (!assetsReady || !writingComplete) {
+          if (!windowLoaded || !fontsReady || !writingComplete) {
             creepTimer = window.setInterval(() => {
               if (!active || finalProgressStarted) return;
               progress.value = Math.min(99, progress.value + 1);
@@ -443,17 +349,16 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
 
     const handleWindowLoad = () => {
       windowLoaded = true;
-      updateAssetsReady();
+      maybeFinishProgress();
     };
 
     document.documentElement.classList.add('is-loading');
-    syncLoaderBounds();
-    window.addEventListener('resize', syncLoaderBounds);
+    document.body.classList.add('loader-mounted');
     lockScroll();
     renderProgress(0);
 
     if (reducedMotion) {
-      context.startReducedMotion();
+      context.markReducedMotionDone();
     } else {
       context.startWriting();
       context.startProgress();
@@ -465,16 +370,17 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
       document.fonts.ready.then(() => {
         if (!active) return;
         fontsReady = true;
-        updateAssetsReady();
+        maybeFinishProgress();
       });
-      if (windowLoaded) updateAssetsReady();
+      if (windowLoaded) maybeFinishProgress();
 
       hardStopTimer = window.setTimeout(() => {
         if (!active || finalProgressStarted) return;
-        assetsReady = true;
+        windowLoaded = true;
+        fontsReady = true;
         writingComplete = true;
         progressReady = true;
-        startFinalProgress();
+        context.startFinalProgress();
       }, HARD_STOP_MS);
     }
 
@@ -482,120 +388,79 @@ export function Loader({ pageWrapperRef, onComplete }: LoaderProps) {
       active = false;
       if (hardStopTimer) window.clearTimeout(hardStopTimer);
       if (creepTimer) window.clearInterval(creepTimer);
+      if (openingDelayTimer) window.clearTimeout(openingDelayTimer);
       if (windowLoadHandler) {
         window.removeEventListener('load', windowLoadHandler);
       }
-      window.removeEventListener('resize', syncLoaderBounds);
       context.revert();
-      restoreScroll();
+      document.body.classList.remove('loader-mounted');
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+      if (scrollLocked) pauseScroll(false);
     };
-  }, [pageWrapperRef, pauseScroll]);
+  }, [pauseScroll]);
 
   const counterDigits = String(counterValue).padStart(3, '0');
 
   return (
-    <div ref={loaderRef} className="loader" role="status" aria-label="Loading portfolio">
-      <svg
-        ref={transitionSvgRef}
-        className="loader-transition-svg"
-        width={viewport.width}
-        height={viewport.height}
-        viewBox={`0 0 ${viewport.width} ${viewport.height}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <mask
-            id="loader-reveal"
-            x="-5000"
-            y="-5000"
-            width="10000"
-            height="10000"
-            maskUnits="userSpaceOnUse"
-            maskContentUnits="userSpaceOnUse"
-            style={{ maskType: 'luminance' }}
+    <div
+      ref={loaderRef}
+      className="loader"
+      role="status"
+      aria-label="Loading portfolio"
+    >
+      <div ref={backgroundRef} className="loader-bg" aria-hidden="true" />
+      <div ref={centerRef} className="loader-center">
+        <div ref={helloRef} className="hello">
+          <svg
+            aria-hidden="true"
+            viewBox={HELLO_VIEWBOX}
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <rect
-              x="-5000"
-              y="-5000"
-              width="10000"
-              height="10000"
-              fill="white"
-            />
-            <g ref={cutoutRef} id="cutout">
-              <path
-                ref={maskHelloRef}
-                d={HELLO_PATH}
-                fill="black"
-                fillRule="evenodd"
-              />
-              <text ref={maskWorldRef} fill="black" textAnchor="start">
-                <tspan>W</tspan>
-                <tspan ref={worldORef}>O</tspan>
-                <tspan>R</tspan>
-                <tspan>L</tspan>
-                <tspan>D</tspan>
-              </text>
-            </g>
-          </mask>
-        </defs>
-        <rect
-          ref={charcoalRectRef}
-          x="0"
-          y="0"
-          width={viewport.width}
-          height={viewport.height}
-          fill="#161513"
-          mask="url(#loader-reveal)"
-        />
-      </svg>
-      <div ref={screenRef} className="loader-screen">
-        <div className="loader-center">
-          <div ref={helloRef} className="loader-hello">
-            <svg
-              aria-hidden="true"
-              viewBox={HELLO_VIEWBOX}
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d={HELLO_PATH} fill="#EDE8DF" />
-            </svg>
-          </div>
-          <div ref={worldRef} className="loader-world">
-            WORLD
-          </div>
-          <div ref={barRef} className="loader-bar" aria-hidden="true">
-            <i ref={barFillRef} className="loader-bar-fill" />
-          </div>
+            <path d={HELLO_PATH} fill="#EDE8DF" />
+          </svg>
         </div>
-        <div
-          ref={counterRef}
-          className="loader-counter"
-          aria-label={`Loading ${counterDigits} percent`}
-        >
-          {[100, 10, 1].map((place, index) => (
+        <div ref={worldRef} className="world">
+          <span>W</span>
+          <span className="o-letter">O</span>
+          <span>R</span>
+          <span>L</span>
+          <span>D</span>
+        </div>
+        <div ref={barRef} className="bar" aria-hidden="true">
+          <i ref={barFillRef} />
+        </div>
+      </div>
+      <div
+        ref={counterRef}
+        className="counter"
+        aria-label={`Loading ${counterDigits} percent`}
+      >
+        {[100, 10, 1].map((place, index) => (
+          <span
+            className="counter-digit"
+            key={place}
+            ref={(element) => {
+              digitWindowRefs.current[index] = element;
+            }}
+          >
             <span
-              className="loader-digit"
-              key={place}
+              className="counter-column"
               ref={(element) => {
-                digitWindowRefs.current[index] = element;
+                digitColumnRefs.current[index] = element;
               }}
             >
-              <span
-                className="loader-digit-column"
-                ref={(element) => {
-                  digitColumnRefs.current[index] = element;
-                }}
-              >
-                {Array.from({ length: DIGIT_COUNT }, (_, digit) => (
-                  <span className="loader-digit-number" key={digit}>
-                    {digit}
+              {Array.from(
+                { length: DIGIT_COLUMN_LENGTHS[index] },
+                (_, position) => (
+                  <span className="counter-number" key={position}>
+                    {index === 0 ? position : position % 10}
                   </span>
-                ))}
-              </span>
+                ),
+              )}
             </span>
-          ))}
-        </div>
+          </span>
+        ))}
       </div>
     </div>
   );

@@ -20,11 +20,7 @@ import { AchievementsSection } from './components/AchievementsSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { Footer } from './components/Footer';
 import { JourneySection } from './components/JourneySection';
-import {
-  LOADER_DONE_EVENT,
-  LOADER_DIVE_START_EVENT,
-  Loader,
-} from './components/Loader';
+import { Loader } from './components/Loader';
 import { Navbar } from './components/Navbar';
 import { OpeningSection } from './components/OpeningSection';
 import { PhotoHero } from './components/PhotoHero';
@@ -40,120 +36,27 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 const homeScrollStorageKey = 'portfolio-home-scroll-position';
 const projectTransitionKey = 'transitionFromHome';
+const isDocumentReload =
+  (
+    performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined
+  )?.type === 'reload';
 
 export function App() {
   const transitionOverlayRef = useRef<HTMLDivElement>(null);
-  const pageWrapperRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [loaderVisible, setLoaderVisible] = useState(true);
-  const [loaderDone, setLoaderDone] = useState(false);
   const [heroEntranceComplete, setHeroEntranceComplete] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  useLayoutEffect(() => {
-    const pageWrapper = pageWrapperRef.current;
-    if (!pageWrapper) return;
-
-    const context = gsap.context(() => {
-      gsap.set(
-        pageWrapper.querySelectorAll<HTMLElement>('.hero-line-content'),
-        { yPercent: 110 },
-      );
-    }, pageWrapper);
-    let entranceStarted = false;
-
-    context.add('runEntrance', () => {
-      const name = pageWrapper.querySelector<HTMLElement>('.hero-name');
-      const menu = pageWrapper.querySelector<HTMLElement>('.menu-pill');
-      const talk = pageWrapper.querySelector<HTMLElement>('.lets-talk');
-      const lineWrappers = Array.from(
-        pageWrapper.querySelectorAll<HTMLElement>('.hero-line'),
-      );
-      const lineContents = Array.from(
-        pageWrapper.querySelectorAll<HTMLElement>('.hero-line-content'),
-      );
-
-      if (!name || !menu || !talk || lineContents.length !== 3) {
-        setHeroEntranceComplete(true);
-        return;
-      }
-
-      const reducedMotion = prefersReducedMotion();
-      if (reducedMotion) {
-        gsap.set([name, menu, talk], {
-          clearProps: 'transform,opacity',
-        });
-        gsap.set(lineContents, { clearProps: 'transform' });
-        lineWrappers.forEach((line) =>
-          line.classList.add('headline-line-loaded'),
-        );
-        setHeroEntranceComplete(true);
-        return;
-      }
-
-      const timeline = gsap.timeline({
-        onComplete: () => {
-          lineWrappers.forEach((line) =>
-            line.classList.add('headline-line-loaded'),
-          );
-          setHeroEntranceComplete(true);
-        },
-      });
-
-      timeline.fromTo(
-        name,
-        { opacity: 0, immediateRender: false },
-        {
-          opacity: 1,
-          duration: 0.6,
-          ease: 'power1.out',
-          clearProps: 'opacity',
-        },
-        0,
-      );
-      timeline.fromTo(
-        [menu, talk],
-        { scale: 0.85, opacity: 0, immediateRender: false },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.6,
-          ease: 'back.out(1.7)',
-          stagger: 0.1,
-          clearProps: 'transform,opacity',
-        },
-        0.6,
-      );
-      timeline.fromTo(
-        lineContents,
-        { yPercent: 110, immediateRender: false },
-        {
-          yPercent: 0,
-          duration: 1.1,
-          ease: 'expo.out',
-          stagger: 0.12,
-          clearProps: 'transform',
-        },
-        1.2,
-      );
-    });
-
-    const handleDiveStart = () => {
-      if (entranceStarted) return;
-      entranceStarted = true;
-      context.runEntrance();
-    };
-    const handleLoaderDone = () => setLoaderDone(true);
-
-    window.addEventListener(LOADER_DIVE_START_EVENT, handleDiveStart);
-    window.addEventListener(LOADER_DONE_EVENT, handleLoaderDone);
-    return () => {
-      window.removeEventListener(LOADER_DIVE_START_EVENT, handleDiveStart);
-      window.removeEventListener(LOADER_DONE_EVENT, handleLoaderDone);
-      context.revert();
-    };
+  const handleLoaderComplete = useCallback(() => {
+    setLoaderVisible(false);
+  }, []);
+  const handleHeroEntranceComplete = useCallback(() => {
+    setHeroEntranceComplete(true);
   }, []);
 
   useEffect(() => {
@@ -171,6 +74,15 @@ export function App() {
       window.removeEventListener('load', refreshTriggers);
     };
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (loaderVisible) return;
+
+    const frameId = window.requestAnimationFrame(() =>
+      ScrollTrigger.refresh(),
+    );
+    return () => window.cancelAnimationFrame(frameId);
+  }, [loaderVisible]);
 
   const handleProjectNavigate = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -280,7 +192,6 @@ export function App() {
   return (
     <div className="min-h-screen overflow-x-clip">
       <div
-        ref={pageWrapperRef}
         className="app-page-wrapper min-h-screen overflow-x-clip bg-bg text-text"
       >
         <Navbar
@@ -295,10 +206,11 @@ export function App() {
                 onProjectNavigate={handleProjectNavigate}
                 onAllProjectsNavigate={handleAllProjectsNavigate}
                 onTalkNavigate={handleTalkNavigate}
+                onEntranceComplete={handleHeroEntranceComplete}
                 menuOpen={menuOpen}
                 transitioning={transitioning}
                 pointerEffectsEnabled={heroEntranceComplete}
-                photoHeroEnabled={loaderDone && !loaderVisible}
+                photoHeroEnabled={!loaderVisible}
               />
             }
           />
@@ -321,12 +233,7 @@ export function App() {
           }`}
         />
       </div>
-      {loaderVisible && (
-        <Loader
-          pageWrapperRef={pageWrapperRef}
-          onComplete={() => setLoaderVisible(false)}
-        />
-      )}
+      {loaderVisible && <Loader onComplete={handleLoaderComplete} />}
     </div>
   );
 }
@@ -343,6 +250,7 @@ interface HomePageProps {
     event: MouseEvent<HTMLAnchorElement>,
     scrollTo: (target: HTMLElement | string | number) => void,
   ) => void;
+  onEntranceComplete: () => void;
   menuOpen: boolean;
   transitioning: boolean;
   pointerEffectsEnabled: boolean;
@@ -353,6 +261,7 @@ function HomePage({
   onProjectNavigate,
   onAllProjectsNavigate,
   onTalkNavigate,
+  onEntranceComplete,
   menuOpen,
   transitioning,
   pointerEffectsEnabled,
@@ -373,7 +282,9 @@ function HomePage({
       ScrollTrigger.refresh();
 
       const state = location.state as { scrollToSection?: string } | null;
-      if (state?.scrollToSection) {
+      if (isDocumentReload) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else if (state?.scrollToSection) {
         const target = document.getElementById(state.scrollToSection);
         if (target) {
           scrollTo(target);
@@ -434,6 +345,7 @@ function HomePage({
       <main>
         <OpeningSection
           onTalk={(event) => onTalkNavigate(event, scrollTo)}
+          onEntranceComplete={onEntranceComplete}
           menuOpen={menuOpen}
           pointerEffectsEnabled={pointerEffectsEnabled}
         />
