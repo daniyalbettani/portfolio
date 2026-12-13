@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0d0d0d;
-  --color-surface: #141414;
-  --color-surface-hover: #1a1a1a;
-  --color-border: #262626;
-  --color-text: #f5f5f5;
-  --color-muted: #a3a3a3;
-  --color-accent: #10b981;
+  --color-bg: #EFECE6;
+  --color-surface: #F4F1EA;
+  --color-surface-hover: #EAE6DE;
+  --color-border: #D6D1C7;
+  --color-text: #141414;
+  --color-muted: #625E57;
+  --color-accent: #141414;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-display: "Anton", Impact, sans-serif;
@@ -54,7 +54,12 @@ html.is-loading .hero-line {
   transform-origin: center top;
 }
 
-.headline-line-loaded {
+.headline-line {
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.headline-line.headline-line-loaded {
   overflow: visible;
 }
 
@@ -82,7 +87,7 @@ html.is-loading .hero-line {
   height: auto;
   padding: 96px 32px 32px;
   border-radius: 28px;
-  background-color: #1f1d1a;
+  background-color: #141414;
   clip-path: circle(0px at calc(100% - 55px) 22px);
   visibility: hidden;
   pointer-events: none;
@@ -99,9 +104,9 @@ html.is-loading .hero-line {
 }
 
 .action-pill {
-  --pill-background: #161513;
-  --pill-foreground: #ede8df;
-  --pill-border: rgb(237 232 223 / 12%);
+  --pill-background: #141414;
+  --pill-foreground: #efece6;
+  --pill-border: rgb(239 236 230 / 18%);
   --pill-icon-background: var(--pill-foreground);
   --pill-icon-foreground: var(--pill-background);
   box-sizing: border-box;
@@ -117,7 +122,7 @@ html.is-loading .hero-line {
   border-radius: 9999px;
   background-color: var(--pill-background);
   color: var(--pill-foreground);
-  box-shadow: 0 6px 20px rgb(22 21 19 / 18%);
+  box-shadow: 0 6px 20px rgb(20 20 20 / 18%);
   font-family: var(--font-project-list);
   font-size: 17px;
   font-weight: 500;
@@ -125,13 +130,13 @@ html.is-loading .hero-line {
 }
 
 .action-pill[data-theme='dark'] {
-  --pill-background: #ede8df;
-  --pill-foreground: #161513;
-  --pill-border: rgb(22 21 19 / 12%);
+  --pill-background: #efece6;
+  --pill-foreground: #141414;
+  --pill-border: rgb(20 20 20 / 14%);
 }
 
 .action-pill:focus-visible {
-  outline: 2px solid #ede8df;
+  outline: 2px solid #d6d1c7;
   outline-offset: 3px;
 }
 
@@ -168,8 +173,8 @@ html.is-loading .hero-line {
 .action-pill:hover .action-pill-icon,
 .action-pill:focus-visible .action-pill-icon {
   transform: scale(1.1);
-  background-color: #e58a66;
-  color: #161513;
+  background-color: #d6d1c7;
+  color: #141414;
 }
 
 .menu-icon-mark {
@@ -263,16 +268,16 @@ html.is-loading .hero-line {
 }
 
 .site-cursor {
-  background-color: rgb(22 21 19 / 25%);
+  background-color: rgb(20 20 20 / 25%);
 }
 
 .site-cursor--hover:not(.site-cursor--footer):not(.site-cursor--heading) {
-  background-color: rgb(22 21 19 / 45%);
+  background-color: rgb(20 20 20 / 45%);
 }
 
 .site-cursor--heading {
   background-color: transparent;
-  outline: 1px solid rgb(22 21 19 / 24%);
+  outline: 1px solid rgb(20 20 20 / 24%);
   outline-offset: 3px;
 }
 
@@ -285,7 +290,7 @@ html.is-loading .hero-line {
 
 .project-list-number {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgb(22 21 19 / 15%);
+  -webkit-text-stroke: 1.5px rgb(20 20 20 / 15%);
   font-size: clamp(2.5rem, 12vw, 4rem);
 }
 
@@ -301,7 +306,7 @@ html.is-loading .hero-line {
   bottom: 0;
   left: 1rem;
   height: 1px;
-  background-color: rgb(22 21 19 / 15%);
+  background-color: rgb(20 20 20 / 15%);
 }
 
 @media (min-width: 768px) {
@@ -312,12 +317,12 @@ html.is-loading .hero-line {
 }
 
 :root {
-  --footer-stage-1-background: #161513;
-  --footer-stage-1-text: #ede8df;
-  --footer-stage-2-background: #e58a66;
-  --footer-stage-2-text: #2a1308;
-  --footer-stage-3-background: #ede8df;
-  --footer-stage-3-text: #161513;
+  --footer-stage-1-background: #141414;
+  --footer-stage-1-text: #EFECE6;
+  --footer-stage-2-background: #E2DDD3;
+  --footer-stage-2-text: #141414;
+  --footer-stage-3-background: #EFECE6;
+  --footer-stage-3-text: #141414;
 }
 
 .footer-color-scroll {
@@ -343,8 +348,8 @@ html.is-loading .hero-line {
 
 @layer base {
   html {
-    background-color: #0d0d0d;
-    color: #f5f5f5;
+    background-color: #EFECE6;
+    color: #141414;
     font-family: var(--font-sans);
     scroll-padding-top: 0;
     overflow-x: clip;
@@ -353,7 +358,7 @@ html.is-loading .hero-line {
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #0d0d0d;
+    background-color: #EFECE6;
     overflow-x: clip;
   }
 

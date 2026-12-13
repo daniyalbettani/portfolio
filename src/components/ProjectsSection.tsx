@@ -30,9 +30,14 @@ export function ProjectsSection({
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
+  const rowsWrapperRef = useRef<HTMLDivElement>(null);
   const allProjectsRef = useRef<HTMLAnchorElement>(null);
   const allProjectsLabelRef = useRef<HTMLSpanElement>(null);
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const pointerWithinRowsRef = useRef(false);
+  const movePreviewWithPointerRef = useRef(
+    (_x: number, _y: number) => {},
+  );
   const { subscribe } = useSiteMotion();
 
   useMagnetic(allProjectsRef);
@@ -48,7 +53,7 @@ export function ProjectsSection({
     gsap.to(card, {
       scale: 0.35,
       opacity: 0,
-      duration: 0.4,
+      duration: 0.18,
       ease: 'power3.out',
       overwrite: 'auto',
     });
@@ -108,13 +113,14 @@ export function ProjectsSection({
       const pointerX = latestPointer.x + window.scrollX;
       const pointerY = latestPointer.y + window.scrollY;
       const pointerOverRow =
+        pointerWithinRowsRef.current &&
         latestPointer.inside &&
         rowDocumentBounds.some(
           (bounds) =>
             pointerX >= bounds.left &&
             pointerX <= bounds.right &&
             pointerY >= bounds.top &&
-            pointerY <= bounds.bottom,
+            pointerY < bounds.bottom - 1,
         );
       if (pointerOverRow && !menuOpen && !transitioning && !reducedMotion) {
         moveCardX?.(latestPointer.x);
@@ -222,13 +228,14 @@ export function ProjectsSection({
       const pointerX = position.x + window.scrollX;
       const pointerY = position.y + window.scrollY;
       const overRow =
+        pointerWithinRowsRef.current &&
         position.inside &&
         rowDocumentBounds.some(
           (bounds) =>
             pointerX >= bounds.left &&
             pointerX <= bounds.right &&
             pointerY >= bounds.top &&
-            pointerY <= bounds.bottom,
+            pointerY < bounds.bottom - 1,
         );
 
       if (
@@ -256,6 +263,9 @@ export function ProjectsSection({
         });
       }
     };
+    movePreviewWithPointerRef.current = (x, y) => {
+      handlePointer({ x, y, inside: true });
+    };
     const unsubscribe = subscribe((position) => {
       latestPointer = position;
       handlePointer(position);
@@ -270,6 +280,8 @@ export function ProjectsSection({
 
     return () => {
       unsubscribe();
+    pointerWithinRowsRef.current = false;
+    movePreviewWithPointerRef.current = () => {};
       window.removeEventListener('resize', refreshBounds);
       ScrollTrigger.removeEventListener('refresh', refreshBounds);
       section.classList.remove('project-list-cursor-visible');
@@ -296,9 +308,9 @@ export function ProjectsSection({
       ref={sectionRef}
       id="projects"
       data-theme="light"
-      className="project-list bg-[#F5F4F1] text-[#161513]"
+      className="project-list bg-[#EFECE6] text-[#141414]"
     >
-      <div className="bg-[#FCFBF9]">
+      <div className="bg-[#F4F1EA]">
         <div className="mx-auto flex min-h-[52svh] max-w-[1440px] items-center px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
           <h2 className="projects-intro-heading max-w-[820px] text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.98] font-normal tracking-[-0.045em]">
             A closer look at my projects
@@ -307,66 +319,81 @@ export function ProjectsSection({
       </div>
 
       <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="border-b border-[#161513]/15 pb-4">
-          <h2 className="text-[15px] font-normal text-[#161513]/60">
-            Selected Projects
+        <div className="border-b border-[#141414]/15 pb-4">
+          <h2 className="font-mono text-xs uppercase tracking-widest text-[#141414]/60">
+            02 / Selected Projects
           </h2>
         </div>
 
-        {cvData.projects.map((project, index) => {
-          const number = String(index + 1).padStart(2, '0');
-          const numberFirst = index % 2 === 0;
+        <div
+          ref={rowsWrapperRef}
+          onPointerEnter={() => {
+            pointerWithinRowsRef.current = true;
+          }}
+          onPointerLeave={() => {
+            pointerWithinRowsRef.current = false;
+            hideCard();
+          }}
+          onPointerMove={(event) => {
+            pointerWithinRowsRef.current = true;
+            movePreviewWithPointerRef.current(event.clientX, event.clientY);
+          }}
+        >
+          {cvData.projects.map((project, index) => {
+            const number = String(index + 1).padStart(2, '0');
+            const numberFirst = index % 2 === 0;
 
-          return (
-            <a
-              key={project.slug}
-              ref={(element) => {
-                rowRefs.current[index] = element;
-              }}
-              href={`/projects/${project.slug}`}
-              aria-label={`Open ${project.fullTitle} project page`}
-              onClick={(event) => onProjectNavigate(event, project.slug)}
-              className={`project-list-row relative grid grid-cols-1 items-center gap-y-2 py-8 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#161513] md:min-h-[60vh] md:gap-x-6 md:py-0 ${
-                numberFirst
-                ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,2.7fr)]'
-                : 'md:grid-cols-[minmax(0,2.7fr)_minmax(0,1fr)]'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`project-list-number order-1 font-normal leading-[0.8] md:leading-[0.75] ${
+            return (
+              <a
+                key={project.slug}
+                ref={(element) => {
+                  rowRefs.current[index] = element;
+                }}
+                href={`/projects/${project.slug}`}
+                aria-label={`Open ${project.fullTitle} project page`}
+                onClick={(event) => onProjectNavigate(event, project.slug)}
+                className={`project-list-row relative grid grid-cols-1 items-center gap-y-2 py-8 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] md:min-h-[60vh] md:gap-x-6 md:py-0 ${
                   numberFirst
-                    ? 'md:col-start-1 md:row-start-1'
-                    : 'md:col-start-2 md:row-start-1 md:text-right'
+                    ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,2.7fr)]'
+                    : 'md:grid-cols-[minmax(0,2.7fr)_minmax(0,1fr)]'
                 }`}
               >
-                {number}
-              </span>
-              <h3
-                className={`order-2 whitespace-nowrap font-normal text-[clamp(2.5rem,12cqw,8.75rem)] leading-[0.9] tracking-[-0.02em] ${
-                  numberFirst
-                    ? 'md:col-start-2 md:row-start-1'
-                    : 'md:col-start-1 md:row-start-1'
-                }`}
-              >
-                {project.listTitle}
-              </h3>
-              <img
-                src={project.cardImage.src}
-                alt={project.cardImage.alt}
-                width={project.cardImage.width}
-                height={project.cardImage.height}
-                loading="eager"
-                decoding="async"
-                className="order-3 mt-4 aspect-[3/4] w-full rounded-2xl object-cover md:hidden"
-              />
-              <span
-                aria-hidden="true"
-                className="project-list-divider"
-              />
-            </a>
-          );
-        })}
+                <span
+                  aria-hidden="true"
+                  className={`project-list-number order-1 font-normal leading-[0.8] md:leading-[0.75] ${
+                    numberFirst
+                      ? 'md:col-start-1 md:row-start-1'
+                      : 'md:col-start-2 md:row-start-1 md:text-right'
+                  }`}
+                >
+                  {number}
+                </span>
+                <h3
+                  className={`order-2 whitespace-nowrap font-normal text-[clamp(2.5rem,12cqw,8.75rem)] leading-[0.9] tracking-[-0.02em] ${
+                    numberFirst
+                      ? 'md:col-start-2 md:row-start-1'
+                      : 'md:col-start-1 md:row-start-1'
+                  }`}
+                >
+                  {project.listTitle}
+                </h3>
+                <img
+                  src={project.cardImage.src}
+                  alt={project.cardImage.alt}
+                  width={project.cardImage.width}
+                  height={project.cardImage.height}
+                  loading="eager"
+                  decoding="async"
+                  className="order-3 mt-4 aspect-[3/4] w-full rounded-2xl object-cover md:hidden"
+                />
+                <span
+                  aria-hidden="true"
+                  className="project-list-divider"
+                />
+              </a>
+            );
+          })}
+        </div>
 
         <div className="flex justify-center pt-10 sm:pt-14">
           <a
@@ -451,7 +478,7 @@ export function ProjectsSection({
           ))}
         </div>
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="rounded-full bg-[#EDE8DF]/90 px-[22px] py-[14px] text-base font-normal text-[#161513]">
+          <span className="rounded-full bg-[#EFECE6]/90 px-[22px] py-[14px] text-base font-normal text-[#141414]">
             View project
           </span>
         </span>

@@ -581,7 +581,7 @@ export function Navbar({
           aria-label="Site sections"
           aria-hidden={!isOpen}
           inert={!isOpen}
-          className="site-menu-nav flex flex-col gap-[36px] text-[24px] leading-[1] font-normal text-[#EDE8DF]"
+          className="site-menu-nav flex flex-col gap-[36px] text-[24px] leading-[1] font-normal text-[#EFECE6]"
         >
           {cvData.opening.menuItems.map((item, index) => (
             <a

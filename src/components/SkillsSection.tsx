@@ -57,7 +57,7 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
-      data-theme="dark"
+      data-theme="light"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-4 py-16 sm:px-6 sm:py-24"
     >

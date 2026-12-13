@@ -41,11 +41,11 @@ function splitTitleIntoLines(title: string) {
 
 function ProjectNotFound() {
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-[#EDE8DF] px-5 text-center text-[#161513]">
+    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-[#EFECE6] px-5 text-center text-[#141414]">
       <h1 className="text-4xl font-medium">Project not found</h1>
       <Link
         to="/"
-        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#161513] px-6 text-sm font-medium text-[#EDE8DF] hover:opacity-80"
+        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#141414] px-6 text-sm font-medium text-[#EFECE6] hover:opacity-80"
       >
         Back home
       </Link>
@@ -215,7 +215,7 @@ export function ProjectPage({
     <main
       ref={rootRef}
       data-theme="light"
-      className="project-page min-h-screen overflow-x-clip bg-[#EDE8DF] text-[#161513]"
+      className="project-page min-h-screen overflow-x-clip bg-[#EFECE6] text-[#141414]"
     >
       <div className="mx-auto max-w-[1440px] px-5 pb-20 sm:px-8 sm:pb-28 lg:px-12">
         <header className="pt-8 sm:pt-10">
@@ -242,10 +242,10 @@ export function ProjectPage({
           <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:mt-12 md:grid-cols-4 md:gap-x-8">
             {metaItems.map(([label, value]) => (
               <div className="project-meta-item min-w-0" key={label}>
-                <p className="text-xs capitalize text-[#161513]/55">
+                <p className="text-xs capitalize text-[#141414]/55">
                   {label}
                 </p>
-                <div className="my-3 h-px w-full max-w-[120px] bg-[#161513]/25" />
+                <div className="my-3 h-px w-full max-w-[120px] bg-[#141414]/25" />
                 <p className="text-lg leading-snug">{value || '—'}</p>
               </div>
             ))}
@@ -255,7 +255,7 @@ export function ProjectPage({
             to="/"
             replace
             state={backToProjectsState}
-            className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-[#161513]/35 px-6 text-sm transition-colors hover:bg-[#161513] hover:text-[#EDE8DF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161513] sm:mt-10"
+            className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-[#141414]/35 px-6 text-sm transition-colors hover:bg-[#141414] hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414] sm:mt-10"
           >
             Back to projects
           </Link>
@@ -285,7 +285,7 @@ export function ProjectPage({
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#161513] px-6 text-sm text-[#EDE8DF] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161513]"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#141414] px-6 text-sm text-[#EFECE6] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
                 >
                   Live Demo
                 </a>
@@ -295,7 +295,7 @@ export function ProjectPage({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#161513]/40 px-6 text-sm transition-colors hover:bg-[#161513] hover:text-[#EDE8DF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161513]"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#141414]/40 px-6 text-sm transition-colors hover:bg-[#141414] hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
                 >
                   GitHub
                 </a>
@@ -307,7 +307,7 @@ export function ProjectPage({
             <h2 className="text-[28px] leading-tight font-normal">
               Tech used:
             </h2>
-            <ul className="mt-4 space-y-2 text-base text-[#161513]/75">
+            <ul className="mt-4 space-y-2 text-base text-[#141414]/75">
               {project.tech.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -315,8 +315,8 @@ export function ProjectPage({
           </div>
         </section>
 
-        <section className="mt-16 border-t border-[#161513]/20 pt-5 sm:mt-24">
-          <p className="project-reveal text-xs text-[#161513]/55">
+        <section className="mt-16 border-t border-[#141414]/20 pt-5 sm:mt-24">
+          <p className="project-reveal text-xs text-[#141414]/55">
             Project details
           </p>
           <div className="mx-auto mt-8 max-w-3xl space-y-5 sm:mt-12">
@@ -351,12 +351,12 @@ export function ProjectPage({
 
         <nav
           aria-label="Project navigation"
-          className="project-reveal mt-20 border-t border-[#161513]/20 pt-6 sm:mt-28"
+          className="project-reveal mt-20 border-t border-[#141414]/20 pt-6 sm:mt-28"
         >
-          <p className="text-sm text-[#161513]/55">Next project</p>
+          <p className="text-sm text-[#141414]/55">Next project</p>
           <Link
             to={`/projects/${nextProject.slug}`}
-            className="mt-4 block text-[clamp(2.5rem,12vw,8rem)] leading-[0.95] tracking-[-0.03em] transition-colors duration-300 hover:text-[#161513]/50 [text-wrap:balance]"
+            className="mt-4 block text-[clamp(2.5rem,12vw,8rem)] leading-[0.95] tracking-[-0.03em] transition-colors duration-300 hover:text-[#141414]/50 [text-wrap:balance]"
           >
             {nextProject.fullTitle}
           </Link>

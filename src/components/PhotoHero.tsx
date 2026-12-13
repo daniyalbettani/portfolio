@@ -308,7 +308,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
 
   return (
     <section
-      data-theme="dark"
+      data-theme="light"
       ref={rootRef}
       className="relative overflow-hidden border-b border-border bg-bg"
     >
@@ -317,10 +317,10 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
         ref={desktopStageRef}
         className="relative hidden min-h-[min(100svh,820px)] flex-col justify-center pt-6 pb-8 md:flex"
       >
-        {/* Studio radial emerald backdrop glow behind portrait */}
+        {/* Soft warm backdrop behind the portrait */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(16,185,129,0.28)_0%,rgba(16,185,129,0.08)_42%,rgba(13,13,13,0)_72%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(214,209,199,0.55)_0%,rgba(244,241,234,0.3)_42%,rgba(239,236,230,0)_72%)]"
         />
 
         {/* Portrait stage with scrolling text anchored directly behind head/shoulders */}
@@ -354,7 +354,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
                     width={600}
                     height={768}
                     decoding="async"
-                    className="h-full w-full object-contain object-bottom brightness-95 contrast-105 [mask-image:radial-gradient(ellipse_92%_90%_at_50%_42%,black_62%,transparent_100%)] drop-shadow-[0_24px_45px_rgba(0,0,0,0.85)]"
+                    className="h-full w-full object-contain object-bottom brightness-100 contrast-105 [mask-image:radial-gradient(ellipse_92%_90%_at_50%_42%,black_62%,transparent_100%)] drop-shadow-[0_24px_45px_rgba(20,20,20,0.2)]"
                   />
                 </picture>
               </div>
@@ -381,10 +381,10 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
         ref={mobileStageRef}
         className="relative flex flex-col items-center pt-4 pb-10 md:hidden"
       >
-        {/* Studio emerald backdrop glow centered on portrait */}
+        {/* Soft warm backdrop centered on the portrait */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_32%,rgba(16,185,129,0.26)_0%,rgba(16,185,129,0.07)_44%,rgba(13,13,13,0)_74%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_32%,rgba(214,209,199,0.5)_0%,rgba(244,241,234,0.28)_44%,rgba(239,236,230,0)_74%)]"
         />
 
         {/* Portrait stage with scrolling text anchored directly behind neck/shoulders */}
@@ -415,7 +415,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
                   width={600}
                   height={768}
                   decoding="async"
-                  className="h-full w-full object-contain object-bottom brightness-95 contrast-105 [mask-image:radial-gradient(ellipse_90%_88%_at_50%_42%,black_60%,transparent_100%)] drop-shadow-[0_16px_32px_rgba(0,0,0,0.85)]"
+                  className="h-full w-full object-contain object-bottom brightness-100 contrast-105 [mask-image:radial-gradient(ellipse_90%_88%_at_50%_42%,black_60%,transparent_100%)] drop-shadow-[0_16px_32px_rgba(20,20,20,0.2)]"
                 />
               </picture>
             </div>

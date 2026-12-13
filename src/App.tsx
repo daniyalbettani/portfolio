@@ -228,7 +228,7 @@ export function App() {
         <div
           ref={transitionOverlayRef}
           aria-hidden="true"
-          className={`fixed inset-0 z-[200] bg-[#161513]/45 opacity-0 ${
+          className={`fixed inset-0 z-[200] bg-[#141414]/45 opacity-0 ${
             transitioning ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         />
@@ -378,7 +378,7 @@ function NotFoundPage() {
       <h1 className="text-4xl font-medium">Page not found</h1>
       <a
         href="/"
-        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#EDE8DF] px-6 text-sm font-medium text-[#161513] hover:opacity-80"
+        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#EFECE6] px-6 text-sm font-medium text-[#141414] hover:opacity-80"
       >
         Back home
       </a>

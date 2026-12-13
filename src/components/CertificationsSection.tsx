@@ -47,7 +47,7 @@ export function CertificationsSection() {
   return (
     <section
       id="certifications"
-      data-theme="dark"
+      data-theme="light"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
     >
@@ -81,7 +81,7 @@ export function CertificationsSection() {
       {/* Horizontally scrollable row of cards */}
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-color:#262626_#0d0d0d] [scrollbar-width:thin]"
+        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-color:#D6D1C7_#F4F1EA] [scrollbar-width:thin]"
       >
         {cvData.certifications.map((cert, index) => {
           const certNumber = String(index + 1).padStart(2, '0');

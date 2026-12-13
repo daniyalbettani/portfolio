@@ -38,7 +38,7 @@ export function JourneySection() {
   return (
     <section
       id="journey"
-      data-theme="dark"
+      data-theme="light"
       ref={sectionRef}
       className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
     >

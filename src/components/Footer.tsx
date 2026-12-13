@@ -410,7 +410,7 @@ export function Footer() {
 
       <aside
         ref={floatingCardRef}
-        className="absolute right-[-0.65rem] bottom-[-0.8rem] z-20 will-change-transform sm:right-[-0.5rem]"
+        className="absolute right-4 bottom-4 z-20 will-change-transform sm:right-6 sm:bottom-6"
       >
         <div
           ref={cardFaceRef}
