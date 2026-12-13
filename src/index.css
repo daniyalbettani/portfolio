@@ -68,6 +68,13 @@ html.is-loading .hero-line {
   font-weight: 400;
 }
 
+.skill-preview-card {
+  width: min(380px, calc(100vw - 32px));
+  aspect-ratio: 16 / 9;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
 .project-page {
   font-family: var(--font-project-list);
   font-weight: 400;
