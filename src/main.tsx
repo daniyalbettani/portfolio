@@ -11,8 +11,19 @@ import App from './App.tsx'
 import { SiteMotionProvider } from './utils/SiteMotion.tsx'
 
 history.scrollRestoration = 'manual'
+const navigationEntry = performance.getEntriesByType('navigation')[0] as
+  | PerformanceNavigationTiming
+  | undefined
+if (navigationEntry?.type === 'reload') {
+  sessionStorage.removeItem('portfolio-home-scroll-position')
+  if (location.pathname !== '/') {
+    history.replaceState(null, '', '/')
+  } else if (location.hash) {
+    history.replaceState(null, '', location.pathname + location.search)
+  }
+}
 window.scrollTo(0, 0)
-if (location.hash) {
+if (navigationEntry?.type !== 'reload' && location.hash) {
   history.replaceState(null, '', location.pathname + location.search)
 }
 

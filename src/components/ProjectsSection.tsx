@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -35,12 +35,30 @@ export function ProjectsSection({
   const allProjectsLabelRef = useRef<HTMLSpanElement>(null);
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const pointerWithinRowsRef = useRef(false);
-  const movePreviewWithPointerRef = useRef(
-    (_x: number, _y: number) => {},
-  );
   const { subscribe } = useSiteMotion();
+  const [previewAssetsReady, setPreviewAssetsReady] = useState(false);
 
   useMagnetic(allProjectsRef);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (!('IntersectionObserver' in window)) {
+      setPreviewAssetsReady(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setPreviewAssetsReady(true);
+        observer.disconnect();
+      },
+      { rootMargin: '900px 0px' },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   function hideCard() {
     const section = sectionRef.current;
@@ -49,13 +67,12 @@ export function ProjectsSection({
     );
     section?.classList.remove('project-list-cursor-visible');
     const card = cardRef.current;
-    if (prefersReducedMotion() || !card || !wasVisible) return;
-    gsap.to(card, {
-      scale: 0.35,
+    if (!card || !wasVisible) return;
+    gsap.killTweensOf(card);
+    gsap.set(card, {
+      scale: 0.8,
       opacity: 0,
-      duration: 0.18,
-      ease: 'power3.out',
-      overwrite: 'auto',
+      pointerEvents: 'none',
     });
   }
 
@@ -77,7 +94,6 @@ export function ProjectsSection({
     let lastActiveIndex = -1;
     let moveCardX: ((value: number) => void) | null = null;
     let moveCardY: ((value: number) => void) | null = null;
-    let latestPointer = { x: 0, y: 0, inside: false };
     let rowDocumentBounds: DOMRect[] = [];
 
     const cacheRowBounds = () => {
@@ -109,25 +125,6 @@ export function ProjectsSection({
           activeIndex = index;
         }
       });
-
-      const pointerX = latestPointer.x + window.scrollX;
-      const pointerY = latestPointer.y + window.scrollY;
-      const pointerOverRow =
-        pointerWithinRowsRef.current &&
-        latestPointer.inside &&
-        rowDocumentBounds.some(
-          (bounds) =>
-            pointerX >= bounds.left &&
-            pointerX <= bounds.right &&
-            pointerY >= bounds.top &&
-            pointerY < bounds.bottom - 1,
-        );
-      if (pointerOverRow && !menuOpen && !transitioning && !reducedMotion) {
-        moveCardX?.(latestPointer.x);
-        moveCardY?.(latestPointer.y);
-      } else {
-        hideCard();
-      }
 
       if (activeIndex === lastActiveIndex) return;
       lastActiveIndex = activeIndex;
@@ -213,10 +210,12 @@ export function ProjectsSection({
       moveCardX = gsap.quickTo(card, 'x', {
         duration: 0.5,
         ease: 'power3.out',
+        force3D: true,
       });
       moveCardY = gsap.quickTo(card, 'y', {
         duration: 0.5,
         ease: 'power3.out',
+        force3D: true,
       });
     }
 
@@ -263,11 +262,7 @@ export function ProjectsSection({
         });
       }
     };
-    movePreviewWithPointerRef.current = (x, y) => {
-      handlePointer({ x, y, inside: true });
-    };
     const unsubscribe = subscribe((position) => {
-      latestPointer = position;
       handlePointer(position);
     });
     const refreshBounds = () => {
@@ -280,8 +275,7 @@ export function ProjectsSection({
 
     return () => {
       unsubscribe();
-    pointerWithinRowsRef.current = false;
-    movePreviewWithPointerRef.current = () => {};
+      pointerWithinRowsRef.current = false;
       window.removeEventListener('resize', refreshBounds);
       ScrollTrigger.removeEventListener('refresh', refreshBounds);
       section.classList.remove('project-list-cursor-visible');
@@ -327,16 +321,14 @@ export function ProjectsSection({
 
         <div
           ref={rowsWrapperRef}
-          onPointerEnter={() => {
-            pointerWithinRowsRef.current = true;
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') {
+              pointerWithinRowsRef.current = true;
+            }
           }}
           onPointerLeave={() => {
             pointerWithinRowsRef.current = false;
             hideCard();
-          }}
-          onPointerMove={(event) => {
-            pointerWithinRowsRef.current = true;
-            movePreviewWithPointerRef.current(event.clientX, event.clientY);
           }}
         >
           {cvData.projects.map((project, index) => {
@@ -382,7 +374,7 @@ export function ProjectsSection({
                   alt={project.cardImage.alt}
                   width={project.cardImage.width}
                   height={project.cardImage.height}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   className="order-3 mt-4 aspect-[3/4] w-full rounded-2xl object-cover md:hidden"
                 />
@@ -465,11 +457,11 @@ export function ProjectsSection({
               style={{ height: `${100 / cvData.projects.length}%` }}
             >
               <img
-                src={project.cardImage.src}
+                src={previewAssetsReady ? project.cardImage.src : undefined}
                 alt={project.cardImage.alt}
                 width={project.cardImage.width}
                 height={project.cardImage.height}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 draggable={false}
                 className="h-full w-full object-cover object-top"

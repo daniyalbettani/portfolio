@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -26,22 +26,21 @@ import { OpeningSection } from './components/OpeningSection';
 import { PhotoHero } from './components/PhotoHero';
 import { ProjectPage } from './components/ProjectPage';
 import { ProjectsSection } from './components/ProjectsSection';
+import { SkillPage } from './components/SkillPage';
 import { SiteCursor } from './components/SiteCursor';
 import { SkillsSection } from './components/SkillsSection';
+import {
+  homeScrollStorageKey,
+  readHomeScrollPosition,
+  saveHomeScrollPosition,
+} from './utils/homeScroll';
 import { prefersReducedMotion } from './utils/motion';
 import { useSiteMotion } from './utils/useSiteMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-const homeScrollStorageKey = 'portfolio-home-scroll-position';
 const projectTransitionKey = 'transitionFromHome';
-const isDocumentReload =
-  (
-    performance.getEntriesByType('navigation')[0] as
-      | PerformanceNavigationTiming
-      | undefined
-  )?.type === 'reload';
 
 export function App() {
   const transitionOverlayRef = useRef<HTMLDivElement>(null);
@@ -99,10 +98,7 @@ export function App() {
     }
 
     event.preventDefault();
-    sessionStorage.setItem(
-      homeScrollStorageKey,
-      `${location.key}|${window.scrollY}`,
-    );
+    saveHomeScrollPosition(location.key, window.scrollY, 'projects');
 
     const overlay = transitionOverlayRef.current;
     if (!overlay || prefersReducedMotion()) {
@@ -121,6 +117,45 @@ export function App() {
       ease: 'power1.out',
       onComplete: () => {
         navigate(`/projects/${slug}`, {
+          state: { [projectTransitionKey]: true },
+        });
+      },
+    });
+  };
+
+  const handleSkillNavigate = (
+    event: MouseEvent<HTMLAnchorElement>,
+    slug: string,
+  ) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    saveHomeScrollPosition(location.key, window.scrollY, 'skills');
+    const overlay = transitionOverlayRef.current;
+    if (!overlay || prefersReducedMotion()) {
+      navigate(`/skills/${slug}`, {
+        state: { [projectTransitionKey]: false },
+      });
+      return;
+    }
+
+    gsap.killTweensOf(overlay);
+    overlay.style.pointerEvents = 'auto';
+    setTransitioning(true);
+    gsap.to(overlay, {
+      opacity: 1,
+      duration: 0.4,
+      ease: 'power1.out',
+      onComplete: () => {
+        navigate(`/skills/${slug}`, {
           state: { [projectTransitionKey]: true },
         });
       },
@@ -204,9 +239,12 @@ export function App() {
             element={
               <HomePage
                 onProjectNavigate={handleProjectNavigate}
+                onSkillNavigate={handleSkillNavigate}
                 onAllProjectsNavigate={handleAllProjectsNavigate}
                 onTalkNavigate={handleTalkNavigate}
                 onEntranceComplete={handleHeroEntranceComplete}
+                overlayRef={transitionOverlayRef}
+                onTransitionComplete={handleTransitionComplete}
                 menuOpen={menuOpen}
                 transitioning={transitioning}
                 pointerEffectsEnabled={heroEntranceComplete}
@@ -218,6 +256,15 @@ export function App() {
             path="/projects/:slug"
             element={
               <ProjectPage
+                overlayRef={transitionOverlayRef}
+                onTransitionComplete={handleTransitionComplete}
+              />
+            }
+          />
+          <Route
+            path="/skills/:slug"
+            element={
+              <SkillPage
                 overlayRef={transitionOverlayRef}
                 onTransitionComplete={handleTransitionComplete}
               />
@@ -246,11 +293,17 @@ interface HomePageProps {
   onAllProjectsNavigate: (
     event: MouseEvent<HTMLAnchorElement>,
   ) => void;
+  onSkillNavigate: (
+    event: MouseEvent<HTMLAnchorElement>,
+    slug: string,
+  ) => void;
   onTalkNavigate: (
     event: MouseEvent<HTMLAnchorElement>,
     scrollTo: (target: HTMLElement | string | number) => void,
   ) => void;
   onEntranceComplete: () => void;
+  overlayRef: RefObject<HTMLDivElement | null>;
+  onTransitionComplete: () => void;
   menuOpen: boolean;
   transitioning: boolean;
   pointerEffectsEnabled: boolean;
@@ -259,9 +312,12 @@ interface HomePageProps {
 
 function HomePage({
   onProjectNavigate,
+  onSkillNavigate,
   onAllProjectsNavigate,
   onTalkNavigate,
   onEntranceComplete,
+  overlayRef,
+  onTransitionComplete,
   menuOpen,
   transitioning,
   pointerEffectsEnabled,
@@ -278,35 +334,60 @@ function HomePage({
   }, []);
 
   useLayoutEffect(() => {
+    const state = location.state as
+      | {
+          scrollToSection?: string;
+          scrollToY?: number;
+          transitionFromSkill?: boolean;
+        }
+      | null;
+    if (state?.scrollToY !== undefined && Number.isFinite(state.scrollToY)) {
+      scrollTo(state.scrollToY);
+      sessionStorage.removeItem(homeScrollStorageKey);
+    } else if (state?.scrollToSection) {
+      const target = document.getElementById(state.scrollToSection);
+      if (target) {
+        scrollTo(target);
+      }
+    } else if (navigationType === 'POP') {
+      const savedPosition = readHomeScrollPosition();
+      if (savedPosition?.locationKey === location.key) {
+        scrollTo(savedPosition.scrollY);
+        sessionStorage.removeItem(homeScrollStorageKey);
+      }
+    }
+
     const frameId = window.requestAnimationFrame(() => {
       ScrollTrigger.refresh();
 
-      const state = location.state as { scrollToSection?: string } | null;
-      if (isDocumentReload) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      } else if (state?.scrollToSection) {
-        const target = document.getElementById(state.scrollToSection);
-        if (target) {
-          scrollTo(target);
+      if (state?.transitionFromSkill) {
+        const overlay = overlayRef.current;
+        if (!overlay) return;
+        overlay.style.pointerEvents = 'auto';
+        gsap.set(overlay, { opacity: 1 });
+        if (prefersReducedMotion()) {
+          gsap.set(overlay, { opacity: 0 });
+          onTransitionComplete();
+          return;
         }
-      } else if (navigationType === 'POP') {
-        const savedPosition = sessionStorage.getItem(homeScrollStorageKey);
-        if (savedPosition) {
-          const separatorIndex = savedPosition.indexOf('|');
-          const savedKey = savedPosition.slice(0, separatorIndex);
-          const savedScrollY = Number(savedPosition.slice(separatorIndex + 1));
-          if (savedKey === location.key && Number.isFinite(savedScrollY)) {
-            scrollTo(savedScrollY);
-          }
-          sessionStorage.removeItem(homeScrollStorageKey);
-        }
+        gsap.to(overlay, {
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power1.out',
+          onComplete: onTransitionComplete,
+        });
       }
-
-      ScrollTrigger.refresh();
     });
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [location.key, location.state, navigationType, scrollTo]);
+  }, [
+    location.key,
+    location.state,
+    navigationType,
+    onTransitionComplete,
+    overlayRef,
+    scrollTo,
+  ]);
 
   useEffect(() => {
     if (cleanupFrameRef.current !== null) {
@@ -357,7 +438,7 @@ function HomePage({
           menuOpen={menuOpen}
           transitioning={transitioning}
         />
-        <SkillsSection />
+        <SkillsSection onSkillNavigate={onSkillNavigate} />
         <JourneySection />
         <AchievementsSection />
         <CertificationsSection />

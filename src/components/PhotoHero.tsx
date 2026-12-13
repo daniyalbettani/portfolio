@@ -353,6 +353,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
                     alt={cvData.name}
                     width={600}
                     height={768}
+                    loading="lazy"
                     decoding="async"
                     className="h-full w-full object-contain object-bottom brightness-100 contrast-105 [mask-image:radial-gradient(ellipse_92%_90%_at_50%_42%,black_62%,transparent_100%)] drop-shadow-[0_24px_45px_rgba(20,20,20,0.2)]"
                   />
@@ -414,6 +415,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
                   alt={cvData.name}
                   width={600}
                   height={768}
+                  loading="lazy"
                   decoding="async"
                   className="h-full w-full object-contain object-bottom brightness-100 contrast-105 [mask-image:radial-gradient(ellipse_90%_88%_at_50%_42%,black_60%,transparent_100%)] drop-shadow-[0_16px_32px_rgba(20,20,20,0.2)]"
                 />

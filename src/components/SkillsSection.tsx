@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { cvData } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
 import { SectionHeading } from './SectionHeading';
@@ -26,6 +28,20 @@ const skillVisuals = [
     alt: 'Data structures, algorithms, and computer science diagrams',
   },
 ];
+
+const skillSlugs: Record<string, string> = {
+  Languages: 'languages',
+  'Frameworks & Libraries': 'frameworks-libraries',
+  'Databases & Tools': 'databases-tools',
+  'CS Fundamentals': 'cs-fundamentals',
+};
+
+interface SkillsSectionProps {
+  onSkillNavigate: (
+    event: MouseEvent<HTMLAnchorElement>,
+    slug: string,
+  ) => void;
+}
 
 interface PreviewMotion {
   x: number;
@@ -63,7 +79,7 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function SkillsSection() {
+export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const previewCardRef = useRef<HTMLDivElement>(null);
   const previewMotionRef = useRef<PreviewMotion>({
@@ -72,6 +88,27 @@ export function SkillsSection() {
   const previewVisibleRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewAssetsReady, setPreviewAssetsReady] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (!('IntersectionObserver' in window)) {
+      setPreviewAssetsReady(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setPreviewAssetsReady(true);
+        observer.disconnect();
+      },
+      { rootMargin: '900px 0px' },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -265,16 +302,20 @@ export function SkillsSection() {
       >
         {cvData.skills.map((group, index) => {
           const rowNumber = String(index + 1).padStart(2, '0');
+          const slug = skillSlugs[group.category];
           const isActive = previewVisible && activeIndex === index;
           const dimRow =
             previewVisible && activeIndex !== null && activeIndex !== index;
 
           return (
-            <div
+            <Link
               key={group.category}
+              to={`/skills/${slug}`}
+              aria-label={`Explore ${group.category} skills`}
+              onClick={(event) => onSkillNavigate(event, slug)}
               className={`skill-row group grid grid-cols-[minmax(0,1fr)_44px] items-center gap-x-4 px-3 py-6 transition-[background-color,opacity] duration-300 sm:px-5 md:grid-cols-[minmax(220px,0.9fr)_minmax(0,1.8fr)_44px] md:gap-6 md:py-7 ${
                 isActive ? 'bg-surface' : ''
-              } ${dimRow ? 'opacity-50' : 'opacity-100'}`}
+              } ${dimRow ? 'opacity-50' : 'opacity-100'} cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#141414]`}
               onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse') {
                   showPreview(index, event.clientX, event.clientY);
@@ -308,11 +349,11 @@ export function SkillsSection() {
 
               <span
                 aria-hidden="true"
-                className="row-arrow col-start-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-border text-text transition-colors duration-300 group-hover:bg-[#141414] group-hover:text-[#EFECE6] md:col-start-3"
+                className="row-arrow col-start-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-border text-text transition-[background-color,color,transform] duration-300 ease-out group-hover:translate-x-1 group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:bg-[#141414] group-hover:text-[#EFECE6] md:col-start-3"
               >
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-500 ease-out group-hover:rotate-45" />
               </span>
-            </div>
+            </Link>
           );
         })}
       </div>
@@ -320,14 +361,14 @@ export function SkillsSection() {
       <div
         ref={previewCardRef}
         aria-hidden="true"
-        className="skill-preview-card pointer-events-none fixed top-0 left-0 z-[50] overflow-hidden rounded-xl border border-[#D6D1C7]/80 opacity-0 shadow-[0_24px_70px_rgba(20,20,20,0.2)]"
+        className="skill-preview-card pointer-events-none fixed top-0 left-0 z-[50] overflow-hidden rounded-xl border border-[#D6D1C7]/80 opacity-0 shadow-[0_24px_70px_rgba(20,20,20,0.2)] will-change-transform"
       >
         {skillVisuals.map((visual, index) => (
           <img
             key={visual.src}
-            src={visual.src}
+            src={previewAssetsReady ? visual.src : undefined}
             alt={visual.alt}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out ${
               activeIndex === index ? 'opacity-100' : 'opacity-0'

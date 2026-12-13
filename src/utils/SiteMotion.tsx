@@ -98,6 +98,7 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
           if (prefersReducedMotion() || !lenisRef.current) {
             window.scrollTo({ top: target, behavior: 'instant' });
           } else {
+            lenisRef.current.resize();
             lenisRef.current.scrollTo(target, { immediate: true });
           }
           return;
@@ -114,6 +115,7 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
           });
           return;
         }
+        lenisRef.current.resize();
         lenisRef.current.scrollTo(element);
       },
       pauseScroll: (paused) => {

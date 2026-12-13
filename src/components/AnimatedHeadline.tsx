@@ -70,6 +70,7 @@ export function AnimatedHeadline({
       duration: 0.42,
       ease: 'power2.out',
       overwrite: 'auto' as const,
+      force3D: true,
     };
     const createQuickTos = (letter: LetterMotion) => {
       letter.x = gsap.quickTo(letter.element, 'x', quickToOptions);
@@ -253,13 +254,21 @@ export function AnimatedHeadline({
           },
         );
       };
-      const handleScroll = () => handlePointer(pointer.current);
+      let scrollFrame = 0;
+      const handleScroll = () => {
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+          scrollFrame = 0;
+          handlePointer(pointer.current);
+        });
+      };
       const unsubscribe = subscribe(handlePointer);
       window.addEventListener('resize', refreshBounds);
       window.addEventListener('scroll', handleScroll, { passive: true });
       ScrollTrigger.addEventListener('refresh', refreshBounds);
       removeListeners = () => {
         unsubscribe();
+        if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
         window.removeEventListener('resize', refreshBounds);
         window.removeEventListener('scroll', handleScroll);
         ScrollTrigger.removeEventListener('refresh', refreshBounds);
