@@ -19,6 +19,12 @@
   font-size: min(11vw, 17vh);
 }
 
+.photo-hero-gpu-layer {
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
 html.is-loading body {
   background-color: #161513;
 }

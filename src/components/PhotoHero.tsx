@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight } from 'lucide-react';
@@ -11,6 +11,11 @@ import { GitHubIcon } from './SocialIcons';
 gsap.registerPlugin(ScrollTrigger);
 
 const MARQUEE_TEXT = `${cvData.name.toUpperCase()} • ${cvData.title.toUpperCase()} • `;
+const PROFILE_PORTRAIT_IMAGE = '/me.webp';
+
+function refreshScrollTriggers() {
+  ScrollTrigger.refresh();
+}
 
 interface HeroBioProps {
   variant: 'desktop' | 'mobile';
@@ -102,6 +107,15 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
   const mobilePortraitRef = useRef<HTMLDivElement>(null);
   const mobileMarqueeRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const image = new Image();
+    image.fetchPriority = 'high';
+    image.src = PROFILE_PORTRAIT_IMAGE;
+    void image.decode().then(refreshScrollTriggers).catch((error: unknown) => {
+      console.error('Unable to decode the profile portrait image.', error);
+    });
+  }, []);
+
   useLayoutEffect(() => {
     if (!animationsEnabled || prefersReducedMotion()) return;
 
@@ -130,12 +144,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
     mm.add('(min-width: 768px)', () => {
       const ctx = gsap.context(() => {
         gsap.from(portraitWrapRef.current, {
-          y: 28,
           scale: 0.96,
           opacity: 0,
           duration: 0.95,
           ease: 'power3.out',
-          clearProps: 'opacity,scale,y',
+          clearProps: 'opacity,scale',
           scrollTrigger: {
             trigger: desktopStageRef.current,
             start: 'top 80%',
@@ -144,13 +157,12 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
         });
 
         gsap.from('.photo-hero-enter', {
-          y: 24,
           opacity: 0,
           duration: 0.8,
           stagger: 0.08,
           delay: 0.15,
           ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'opacity',
           scrollTrigger: {
             trigger: desktopBioRef.current,
             start: 'top 90%',
@@ -158,26 +170,17 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           },
         });
 
-        // Giant scrolling background text behind the portrait
+        // Scrub the background text across the stage without moving the portrait.
         if (marqueeTrackRef.current) {
           gsap.to(marqueeTrackRef.current, {
             xPercent: -50,
-            duration: 24,
             ease: 'none',
-            repeat: -1,
             force3D: true,
-          });
-        }
-
-        if (portraitWrapRef.current && desktopStageRef.current) {
-          gsap.to(portraitWrapRef.current, {
-            y: 30,
-            ease: 'none',
             scrollTrigger: {
               trigger: desktopStageRef.current,
-              start: 'top top',
+              start: 'top bottom',
               end: 'bottom top',
-              scrub: 0.8,
+              scrub: 0.6,
             },
           });
         }
@@ -245,12 +248,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
     mm.add('(max-width: 767px)', () => {
       const ctx = gsap.context(() => {
         gsap.from(mobilePortraitRef.current, {
-          y: 18,
           scale: 0.96,
           opacity: 0,
           duration: 0.75,
           ease: 'power3.out',
-          clearProps: 'opacity,scale,y',
+          clearProps: 'opacity,scale',
           scrollTrigger: {
             trigger: mobileStageRef.current,
             start: 'top 80%',
@@ -259,13 +261,12 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
         });
 
         gsap.from('.mobile-hero-enter', {
-          y: 16,
           opacity: 0,
           duration: 0.65,
           stagger: 0.08,
           delay: 0.1,
           ease: 'power2.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'opacity',
           scrollTrigger: {
             trigger: mobileBioRef.current,
             start: 'top 90%',
@@ -276,20 +277,11 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
         if (mobileMarqueeRef.current) {
           gsap.to(mobileMarqueeRef.current, {
             xPercent: -50,
-            duration: 20,
             ease: 'none',
-            repeat: -1,
             force3D: true,
-          });
-        }
-
-        if (mobilePortraitRef.current && mobileStageRef.current) {
-          gsap.to(mobilePortraitRef.current, {
-            y: 16,
-            ease: 'none',
             scrollTrigger: {
               trigger: mobileStageRef.current,
-              start: 'top top',
+              start: 'top bottom',
               end: 'bottom top',
               scrub: 0.6,
             },
@@ -310,7 +302,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
     <section
       data-theme="light"
       ref={rootRef}
-      className="relative overflow-hidden border-b border-border bg-bg"
+      className="relative overflow-clip border-b border-border bg-bg"
     >
       {/* ==================== DESKTOP VERSION ==================== */}
       <div
@@ -332,7 +324,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           >
             <div
               ref={marqueeTrackRef}
-              className="flex w-max whitespace-nowrap text-[7.5rem] font-bold leading-none tracking-tight text-text/90 uppercase lg:text-[10.5rem] xl:text-[12.5rem]"
+              className="photo-hero-gpu-layer flex w-max whitespace-nowrap text-[7.5rem] font-bold leading-none tracking-tight text-text/90 uppercase lg:text-[10.5rem] xl:text-[12.5rem]"
             >
               <span>{MARQUEE_TEXT}</span>
               <span>{MARQUEE_TEXT}</span>
@@ -344,17 +336,19 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
             <div className="[perspective:1100px]">
               <div
                 ref={portraitWrapRef}
-                className="relative mx-auto aspect-[600/768] w-[370px] [transform-style:preserve-3d] lg:w-[430px] xl:w-[470px]"
+                className="photo-hero-gpu-layer relative mx-auto aspect-[600/768] w-[370px] [transform-style:preserve-3d] lg:w-[430px] xl:w-[470px]"
               >
                 <picture>
-                  <source srcSet="/me.webp" type="image/webp" />
+                  <source srcSet={PROFILE_PORTRAIT_IMAGE} type="image/webp" />
                   <img
                     src="/me.png"
                     alt={cvData.name}
                     width={600}
                     height={768}
-                    loading="lazy"
-                    decoding="async"
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    onLoad={refreshScrollTriggers}
                     className="h-full w-full object-contain object-bottom brightness-100 contrast-105 [mask-image:radial-gradient(ellipse_92%_90%_at_50%_42%,black_62%,transparent_100%)] drop-shadow-[0_24px_45px_rgba(20,20,20,0.2)]"
                   />
                 </picture>
@@ -396,7 +390,7 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           >
             <div
               ref={mobileMarqueeRef}
-              className="flex w-max whitespace-nowrap text-6xl font-bold leading-none tracking-tight text-text/90 uppercase"
+              className="photo-hero-gpu-layer flex w-max whitespace-nowrap text-6xl font-bold leading-none tracking-tight text-text/90 uppercase"
             >
               <span>{MARQUEE_TEXT}</span>
               <span>{MARQUEE_TEXT}</span>
@@ -406,17 +400,19 @@ export function PhotoHero({ animationsEnabled }: PhotoHeroProps) {
           <div className="pointer-events-none relative z-10 mx-auto flex items-end justify-center px-6">
             <div
               ref={mobilePortraitRef}
-              className="relative aspect-[600/768] w-[76vw] max-w-[320px]"
+              className="photo-hero-gpu-layer relative aspect-[600/768] w-[76vw] max-w-[320px]"
             >
               <picture>
-                <source srcSet="/me.webp" type="image/webp" />
+                <source srcSet={PROFILE_PORTRAIT_IMAGE} type="image/webp" />
                 <img
                   src="/me.png"
                   alt={cvData.name}
                   width={600}
                   height={768}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                  onLoad={refreshScrollTriggers}
                   className="h-full w-full object-contain object-bottom brightness-100 contrast-105 [mask-image:radial-gradient(ellipse_90%_88%_at_50%_42%,black_60%,transparent_100%)] drop-shadow-[0_16px_32px_rgba(20,20,20,0.2)]"
                 />
               </picture>
