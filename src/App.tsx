@@ -15,7 +15,6 @@ import {
   useNavigate,
   useNavigationType,
 } from 'react-router-dom';
-import { AboutSection } from './components/AboutSection';
 import { AchievementsSection } from './components/AchievementsSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { Footer } from './components/Footer';
@@ -431,7 +430,6 @@ function HomePage({
           pointerEffectsEnabled={pointerEffectsEnabled}
         />
         <PhotoHero animationsEnabled={photoHeroEnabled} />
-        <AboutSection />
         <ProjectsSection
           onProjectNavigate={onProjectNavigate}
           onAllProjectsNavigate={onAllProjectsNavigate}
