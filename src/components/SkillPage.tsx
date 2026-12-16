@@ -268,15 +268,15 @@ function splitTitleIntoLines(title: string) {
 
 function SkillNotFound() {
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-[#EFECE6] px-5 text-center text-[#141414]">
-      <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#141414]/55">
+    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-bg px-5 text-center text-text">
+      <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
         Skill category
       </p>
       <h1 className="text-4xl font-medium">This category is not available.</h1>
       <Link
         to="/"
         state={backToSkillsState()}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#141414] px-6 text-sm text-[#EFECE6]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-charcoal px-6 text-sm text-cream hover:bg-accent hover:text-charcoal"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to skills
@@ -289,10 +289,10 @@ function LanguageCodePanel() {
   const [language, setLanguage] = useState('JavaScript');
 
   return (
-    <section className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#F4F1EA] p-5 sm:p-7">
+    <section className="skill-detail-module rounded-3xl border border-border bg-surface p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50">
+          <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
             Syntax board
           </p>
           <h2 className="mt-2 text-2xl tracking-[-0.04em]">
@@ -301,15 +301,15 @@ function LanguageCodePanel() {
         </div>
         <div
           aria-label="Choose a code sample"
-          className="flex rounded-full border border-[#D6D1C7] p-1"
+          className="flex rounded-full border border-border p-1"
         >
           {Object.keys(codeSamples).map((item) => (
             <button
               aria-pressed={language === item}
-              className={`rounded-full px-3 py-1.5 font-mono text-[10px] transition-colors ${
+              className={`rounded-full px-[18px] py-[10px] font-sans text-sm transition-colors ${
                 language === item
-                  ? 'bg-[#141414] text-[#EFECE6]'
-                  : 'text-[#141414]/60 hover:text-[#141414]'
+                  ? 'bg-accent text-charcoal'
+                  : 'text-muted hover:bg-accent hover:text-charcoal'
               }`}
               key={item}
               onClick={() => setLanguage(item)}
@@ -320,10 +320,10 @@ function LanguageCodePanel() {
           ))}
         </div>
       </div>
-      <pre className="mt-6 min-h-44 overflow-x-auto rounded-xl bg-[#141414] p-5 text-xs leading-6 text-[#EFECE6] sm:p-6 sm:text-sm">
+      <pre data-theme="dark" className="mt-6 min-h-44 overflow-x-auto rounded-3xl border border-border bg-charcoal-2 p-5 text-sm leading-6 text-cream sm:p-6">
         <code>{codeSamples[language]}</code>
       </pre>
-      <p className="mt-3 text-xs text-[#141414]/50">
+      <p className="mt-3 text-sm text-muted">
         Illustrative syntax examples; snippets are not executed in the browser.
       </p>
     </section>
@@ -351,27 +351,27 @@ function FrameworkSystemsPanel() {
 
   return (
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
-      <div className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#F4F1EA] p-5 sm:p-7">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50">
+      <div className="skill-detail-module rounded-3xl border border-border bg-surface p-5 sm:p-7">
+        <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
           Application architecture
         </p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           {architecture.map((item, index) => (
             <div
-              className="flex min-h-24 items-center justify-between gap-3 rounded-xl border border-[#D6D1C7] bg-[#EFECE6] p-4"
+              className="flex min-h-24 items-center justify-between gap-3 rounded-3xl border border-border bg-bg p-4"
               key={item.title}
             >
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#141414]/45">
+                <p className="font-sans text-sm uppercase tracking-[0.12em] text-muted">
                   Layer {String(index + 1).padStart(2, '0')}
                 </p>
                 <h3 className="mt-2 text-sm font-medium">{item.title}</h3>
-                <p className="mt-1 text-xs text-[#141414]/60">{item.detail}</p>
+                <p className="mt-1 text-sm text-muted">{item.detail}</p>
               </div>
               {index < architecture.length - 1 && (
                 <ArrowRight
                   aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-[#141414]/35"
+                  className="h-4 w-4 shrink-0 text-muted"
                 />
               )}
             </div>
@@ -380,46 +380,46 @@ function FrameworkSystemsPanel() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        <div className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#141414] p-5 text-[#EFECE6] sm:p-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EFECE6]/55">
+        <div data-theme="dark" className="skill-detail-module rounded-3xl border border-border bg-charcoal-2 p-5 text-cream sm:p-6">
+          <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
             Example event trace
           </p>
           <ul className="mt-5 space-y-3">
             {logs.map(([number, source, message]) => (
               <li
-                className="grid grid-cols-[24px_70px_1fr] gap-2 border-b border-[#EFECE6]/15 pb-2 font-mono text-[10px]"
+                className="grid grid-cols-[24px_70px_1fr] gap-2 border-b border-border pb-2 font-sans text-sm"
                 key={number}
               >
-                <span className="text-[#EFECE6]/40">{number}</span>
+                <span className="text-muted">{number}</span>
                 <span>{source}</span>
-                <span className="text-[#EFECE6]/65">{message}</span>
+                <span className="text-muted">{message}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[9px] text-[#EFECE6]/40">
+          <p className="mt-3 text-sm text-muted">
             Illustrative flow, not a live system log.
           </p>
         </div>
-        <div className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#F4F1EA] p-5 sm:p-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50">
+        <div className="skill-detail-module rounded-3xl border border-border bg-surface p-5 sm:p-6">
+          <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
             Delivery signals
           </p>
           <div className="mt-5 space-y-3">
             {bars.map((bar) => (
               <div className="grid grid-cols-[110px_1fr] items-center gap-3" key={bar.label}>
-                <span className="text-[10px] text-[#141414]/65">
+                <span className="text-sm text-muted">
                   {bar.label}
                 </span>
-                <span className="h-1.5 overflow-hidden rounded-full bg-[#D6D1C7]/70">
+                <span className="h-1.5 overflow-hidden rounded-full bg-border">
                   <span
-                    className="block h-full rounded-full bg-[#141414]"
+                    className="block h-full rounded-full bg-accent"
                     style={{ width: bar.width }}
                   />
                 </span>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[9px] text-[#141414]/45">
+          <p className="mt-4 text-sm text-muted">
             Relative architecture emphasis · illustrative
           </p>
         </div>
@@ -432,41 +432,41 @@ function DataWorkflowPanel() {
   const stages = ['Commit', 'Review', 'CI checks', 'Deploy'];
   return (
     <section className="grid gap-4 md:grid-cols-2">
-      <div className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#F4F1EA] p-5 sm:p-7">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50">
+      <div className="skill-detail-module rounded-3xl border border-border bg-surface p-5 sm:p-7">
+        <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
           Delivery workflow
         </p>
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stages.map((stage, index) => (
             <div className="flex items-center gap-2" key={stage}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D6D1C7] bg-[#EFECE6] font-mono text-[10px]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-bg font-sans text-sm">
                 0{index + 1}
               </span>
-              <span className="text-xs">{stage}</span>
+              <span className="text-sm">{stage}</span>
               {index < stages.length - 1 && (
-                <ArrowRight className="hidden h-3 w-3 text-[#141414]/35 sm:block" />
+                <ArrowRight className="hidden h-3 w-3 text-muted sm:block" />
               )}
             </div>
           ))}
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <article className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#141414] p-5 text-[#EFECE6]">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#EFECE6]/55">
+        <article data-theme="dark" className="skill-detail-module rounded-3xl border border-border bg-charcoal-2 p-5 text-cream">
+          <p className="font-sans text-sm uppercase tracking-[0.14em] text-muted">
             Query planning
           </p>
           <h3 className="mt-6 text-lg">Index with intent.</h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#EFECE6]/65">
+          <p className="mt-2 text-sm leading-relaxed text-muted">
             Shape document access around real query patterns and consider
             indexes where repeated lookups benefit.
           </p>
         </article>
-        <article className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#F4F1EA] p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#141414]/50">
+        <article className="skill-detail-module rounded-3xl border border-border bg-surface p-5">
+          <p className="font-sans text-sm uppercase tracking-[0.14em] text-muted">
             Read efficiency
           </p>
           <h3 className="mt-6 text-lg">Cache deliberately.</h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#141414]/65">
+          <p className="mt-2 text-sm leading-relaxed text-muted">
             Evaluate cache boundaries against freshness, invalidation, and
             the actual read/write shape of the feature.
           </p>
@@ -486,27 +486,27 @@ function ComplexityPanel() {
   ];
 
   return (
-    <section className="skill-detail-module rounded-2xl border border-[#D6D1C7] bg-[#141414] p-5 text-[#EFECE6] sm:p-7">
+    <section data-theme="dark" className="skill-detail-module rounded-3xl border border-border bg-charcoal-2 p-5 text-cream sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EFECE6]/55">
+          <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
             Complexity reference
           </p>
-          <h2 className="mt-2 text-2xl tracking-[-0.04em]">
+          <h2 className="mt-2 text-2xl tracking-[-0.02em]">
             Compare how work grows.
           </h2>
         </div>
-        <p className="max-w-sm text-xs leading-relaxed text-[#EFECE6]/55">
+        <p className="max-w-sm text-sm leading-relaxed text-muted">
           A conceptual ordering for discussion—not benchmark measurements.
         </p>
       </div>
       <div className="mt-7 space-y-3">
         {complexity.map((item) => (
           <div className="grid grid-cols-[86px_1fr] items-center gap-4" key={item.label}>
-            <span className="font-mono text-xs">{item.label}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-[#EFECE6]/10">
+            <span className="font-sans text-sm">{item.label}</span>
+            <span className="h-2 overflow-hidden rounded-full bg-cream/20">
               <span
-                className="block h-full rounded-full bg-[#EFECE6]/75"
+                className="block h-full rounded-full bg-cream/75"
                 style={{ width: item.width }}
               />
             </span>
@@ -708,10 +708,10 @@ export function SkillPage({
     <main
       ref={rootRef}
       data-theme="light"
-      className="skill-detail-page min-h-screen overflow-x-clip bg-[#EFECE6] text-[#141414]"
+      className="skill-detail-page min-h-screen overflow-x-clip bg-bg text-text"
     >
       <div className="mx-auto max-w-[1440px] px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-28 lg:px-12">
-        <header className="relative z-10 -mx-5 flex items-center justify-between border-b border-[#D6D1C7]/80 bg-[#EFECE6]/90 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+        <header className="relative z-10 -mx-5 flex items-center justify-between border-b border-border bg-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
           <Link
             ref={backRef}
             to="/"
@@ -723,20 +723,20 @@ export function SkillPage({
                 transitionFromSkill: true,
               })
             }
-            className="group inline-flex min-h-10 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.15em] text-[#141414]/65 transition-colors hover:text-[#141414] sm:text-xs"
+            className="group inline-flex min-h-10 items-center gap-2 font-sans text-sm uppercase tracking-[0.15em] text-muted transition-colors hover:text-text"
           >
             <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
             Back to overview
           </Link>
-          <p className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#141414]/45 sm:block">
+          <p className="hidden font-sans text-sm uppercase tracking-[0.14em] text-muted sm:block">
             Daniyal Aziz <span className="px-2">/</span> Skills
           </p>
         </header>
 
         <div className="pt-8 sm:pt-12">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 sm:text-xs">
+          <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
             <Link
-              className="transition-colors hover:text-[#141414]"
+              className="transition-colors hover:text-text"
               to="/"
               state={backToSkillsState()}
               onClick={(event) =>
@@ -749,13 +749,13 @@ export function SkillPage({
             >
               03 / Skills
             </Link>
-            <span className="px-2 text-[#141414]/30">/</span>
+            <span className="px-2 text-muted">/</span>
             {detail.category}
           </p>
 
           <section className="pt-10 sm:pt-16 lg:pt-20">
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:items-end lg:gap-16">
-              <h1 className="max-w-[1000px] text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.9] tracking-[-0.065em] [text-wrap:balance]">
+              <h1 className="max-w-[1000px] text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.9] tracking-[-0.02em] [text-wrap:balance]">
                 {titleLines.map((line, index) => (
                   <span
                     className="skill-detail-title-line block overflow-hidden pb-[0.08em]"
@@ -765,20 +765,20 @@ export function SkillPage({
                   </span>
                 ))}
               </h1>
-              <p className="skill-deep-reveal max-w-xl pb-2 text-lg leading-relaxed text-[#141414]/65 sm:text-xl">
+              <p className="skill-deep-reveal max-w-xl pb-2 text-lg leading-relaxed text-muted sm:text-xl">
                 {detail.overview}
               </p>
             </div>
 
-            <div className="skill-deep-reveal mt-10 grid border-y border-[#D6D1C7] sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+            <div className="skill-deep-reveal mt-10 grid border-y border-border sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
               {detail.stats.map((stat, index) => (
                 <div
-                  className={`border-t border-[#D6D1C7] px-4 py-5 first:border-t-0 sm:px-5 sm:py-6 lg:border-t-0 lg:border-l lg:first:border-l-0 lg:first:pl-0 ${
+                  className={`border-t border-border px-4 py-5 first:border-t-0 sm:px-5 sm:py-6 lg:border-t-0 lg:border-l lg:first:border-l-0 lg:first:pl-0 ${
                     index < 2 ? 'sm:border-t-0' : ''
                   }`}
                   key={stat.label}
                 >
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#141414]/45 sm:text-[10px]">
+                  <p className="font-sans text-sm uppercase tracking-[0.14em] text-muted">
                     {stat.label}
                   </p>
                   <p className="mt-3 text-base leading-snug sm:text-lg">
@@ -789,7 +789,7 @@ export function SkillPage({
             </div>
           </section>
 
-          <figure className="skill-deep-reveal skill-page-visual relative mt-12 overflow-hidden rounded-2xl border border-[#E2DDD5] bg-[#F4F1EA] shadow-[0_28px_90px_rgba(20,20,20,0.11)] sm:mt-16">
+          <figure className="skill-deep-reveal skill-page-visual relative mt-12 overflow-hidden rounded-3xl border border-border bg-surface sm:mt-16">
             <div className="relative aspect-[16/9] overflow-hidden">
               <img
                 alt={detail.visualAlt}
@@ -800,27 +800,27 @@ export function SkillPage({
                 src={detail.visual}
                 width="1344"
               />
-              <span className="absolute right-4 bottom-4 rounded-full border border-[#D6D1C7]/70 bg-[#EFECE6]/90 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#141414]/65 backdrop-blur-sm sm:right-6 sm:bottom-6">
+              <span className="absolute right-4 bottom-4 rounded-full border border-border bg-bg px-[18px] py-[10px] font-sans text-[15px] uppercase tracking-[0.14em] text-muted backdrop-blur-sm sm:right-6 sm:bottom-6">
                 {detail.category}
               </span>
             </div>
-            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD5] px-4 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#141414]/50 sm:px-6 sm:py-4 sm:text-[10px]">
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 font-sans text-sm uppercase tracking-[0.14em] text-muted sm:px-6 sm:py-4">
               <span>{category.items.join(' · ')}</span>
               <span>Skill study / {String(detailIndex + 1).padStart(2, '0')}</span>
             </figcaption>
           </figure>
 
           <section className="mt-20 sm:mt-28">
-            <div className="skill-deep-reveal flex flex-wrap items-end justify-between gap-5 border-t border-[#D6D1C7] pt-8 sm:pt-10">
+            <div className="skill-deep-reveal flex flex-wrap items-end justify-between gap-5 border-t border-border pt-8 sm:pt-10">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 sm:text-xs">
+                <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
                   01 / Core practice
                 </p>
-                <h2 className="mt-3 text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.05em]">
+                <h2 className="mt-3 text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
                   A toolkit, applied with intent.
                 </h2>
               </div>
-              <p className="max-w-sm text-sm leading-relaxed text-[#141414]/60 sm:text-base">
+              <p className="max-w-sm text-sm leading-relaxed text-muted sm:text-base">
                 From first principles to production features, each part has a
                 clear role in the larger system.
               </p>
@@ -829,25 +829,25 @@ export function SkillPage({
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {detail.modules.map((module) => (
                 <article
-                  className="skill-deep-reveal group min-h-[225px] rounded-2xl border border-[#D6D1C7] bg-[#F4F1EA] p-5 transition-colors duration-300 hover:bg-[#F8F6F1] sm:p-7"
+                  className="skill-deep-reveal group min-h-[225px] rounded-3xl border border-border bg-surface p-5 transition-[border-color,transform] hover:-translate-y-1 hover:border-accent sm:p-7"
                   key={module.number}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="font-mono text-[10px] tracking-[0.14em] text-[#141414]/45">
+                    <p className="font-sans text-sm tracking-[0.14em] text-muted">
                       {module.number} / {detail.category}
                     </p>
-                    <ArrowUpRight className="h-4 w-4 text-[#141414]/45 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="h-4 w-4 text-muted transition-transform duration-300 group-hover:-translate-y-0.5" />
                   </div>
-                  <h3 className="mt-8 text-xl tracking-[-0.03em] sm:text-2xl">
+                  <h3 className="mt-8 text-xl tracking-[-0.02em] sm:text-2xl">
                     {module.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#141414]/65 sm:text-base">
+                  <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
                     {module.description}
                   </p>
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {module.tags.map((tag) => (
                       <li
-                        className="rounded-full border border-[#D6D1C7] px-3 py-1.5 text-[10px] text-[#141414]/65 sm:text-xs"
+                        className="rounded-full border border-border px-[18px] py-[10px] text-[15px] text-muted transition-colors hover:border-accent hover:bg-accent hover:text-charcoal"
                         key={tag}
                       >
                         {tag}
@@ -889,18 +889,19 @@ export function SkillPage({
                   transitionFromSkill: true,
                 })
               }
-              className="skill-deep-reveal group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl bg-[#141414] p-6 text-[#EFECE6] transition-transform duration-500 hover:-translate-y-1 sm:min-h-[280px] sm:p-10 lg:p-14"
+              data-theme="dark"
+              className="skill-deep-reveal group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl border border-border bg-charcoal-2 p-6 text-cream transition-transform duration-500 hover:-translate-y-1 sm:min-h-[280px] sm:p-10 lg:p-14"
             >
               <div className="flex items-center justify-between gap-4">
-                <span className="font-mono text-[10px] uppercase tracking-[0.17em] text-[#EFECE6]/55 sm:text-xs">
+                <span className="font-sans text-sm uppercase tracking-[0.17em] text-muted">
                   Next category
                 </span>
                 <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
               </div>
-              <span className="max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.055em] [text-wrap:balance]">
+              <span className="max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.02em] [text-wrap:balance]">
                 {nextPage.title}
               </span>
-              <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#EFECE6]/55 sm:text-xs">
+              <span className="mt-5 inline-flex items-center gap-2 font-sans text-sm uppercase tracking-[0.14em] text-muted">
                 Continue through skills
                 <Check className="h-3.5 w-3.5" />
               </span>

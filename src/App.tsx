@@ -22,7 +22,7 @@ import { JourneySection } from './components/JourneySection';
 import { Loader } from './components/Loader';
 import { Navbar } from './components/Navbar';
 import { OpeningSection } from './components/OpeningSection';
-import { PhotoHero } from './components/PhotoHero';
+import { ProfileStory } from './components/ProfileStory';
 import { ProjectPage } from './components/ProjectPage';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillPage } from './components/SkillPage';
@@ -247,7 +247,6 @@ export function App() {
                 menuOpen={menuOpen}
                 transitioning={transitioning}
                 pointerEffectsEnabled={heroEntranceComplete}
-                photoHeroEnabled={!loaderVisible}
               />
             }
           />
@@ -274,7 +273,7 @@ export function App() {
         <div
           ref={transitionOverlayRef}
           aria-hidden="true"
-          className={`fixed inset-0 z-[200] bg-[#141414]/45 opacity-0 ${
+          className={`fixed inset-0 z-[200] bg-charcoal/45 opacity-0 ${
             transitioning ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         />
@@ -306,7 +305,6 @@ interface HomePageProps {
   menuOpen: boolean;
   transitioning: boolean;
   pointerEffectsEnabled: boolean;
-  photoHeroEnabled: boolean;
 }
 
 function HomePage({
@@ -320,7 +318,6 @@ function HomePage({
   menuOpen,
   transitioning,
   pointerEffectsEnabled,
-  photoHeroEnabled,
 }: HomePageProps) {
   const homeRef = useRef<HTMLDivElement>(null);
   const cleanupFrameRef = useRef<number | null>(null);
@@ -429,7 +426,7 @@ function HomePage({
           menuOpen={menuOpen}
           pointerEffectsEnabled={pointerEffectsEnabled}
         />
-        <PhotoHero animationsEnabled={photoHeroEnabled} />
+        <ProfileStory />
         <ProjectsSection
           onProjectNavigate={onProjectNavigate}
           onAllProjectsNavigate={onAllProjectsNavigate}
@@ -457,7 +454,7 @@ function NotFoundPage() {
       <h1 className="text-4xl font-medium">Page not found</h1>
       <a
         href="/"
-        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#EFECE6] px-6 text-sm font-medium text-[#141414] hover:opacity-80"
+        className="inline-flex min-h-11 items-center justify-center rounded-full bg-cream px-6 text-sm font-medium text-charcoal hover:opacity-80"
       >
         Back home
       </a>

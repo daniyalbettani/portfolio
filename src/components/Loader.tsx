@@ -163,7 +163,7 @@ export function Loader({ onComplete }: LoaderProps) {
         const cy = oBounds.top + oBounds.height / 2;
         const gradient =
           `radial-gradient(circle at ${cx}px ${cy}px, ` +
-          `transparent ${r}px, #000 ${r + 1}px)`;
+          `transparent ${r}px, var(--charcoal) ${r + 1}px)`;
         background.style.setProperty('mask-image', gradient);
         background.style.setProperty('-webkit-mask-image', gradient);
         background.style.setProperty('mask-repeat', 'no-repeat');
@@ -391,7 +391,7 @@ export function Loader({ onComplete }: LoaderProps) {
             viewBox={HELLO_VIEWBOX}
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path d={HELLO_PATH} fill="#EDE8DF" />
+            <path d={HELLO_PATH} fill="var(--cream)" />
           </svg>
         </div>
         <div ref={worldRef} className="world">

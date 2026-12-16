@@ -29,16 +29,76 @@ export function ProjectsSection({
 }: ProjectsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
   const rowsWrapperRef = useRef<HTMLDivElement>(null);
   const allProjectsRef = useRef<HTMLAnchorElement>(null);
   const allProjectsLabelRef = useRef<HTMLSpanElement>(null);
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const previewImageRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const activePreviewIndexRef = useRef<number | null>(null);
   const pointerWithinRowsRef = useRef(false);
   const { subscribe } = useSiteMotion();
   const [previewAssetsReady, setPreviewAssetsReady] = useState(false);
+  const [activePreviewIndex, setActivePreviewIndex] = useState<number | null>(
+    null,
+  );
 
   useMagnetic(allProjectsRef);
+
+  const changeActivePreview = (index: number | null) => {
+    if (activePreviewIndexRef.current === index) return;
+    activePreviewIndexRef.current = index;
+    setActivePreviewIndex(index);
+  };
+
+  useEffect(() => {
+    const images = previewImageRefs.current;
+    const visibleIndex = images.findIndex(
+      (image) =>
+        image !== null &&
+        Number.parseFloat(getComputedStyle(image).opacity) > 0.01,
+    );
+    const transition = gsap.timeline();
+
+    images.forEach((image, index) => {
+      if (!image) return;
+      if (index !== visibleIndex && index !== activePreviewIndex) {
+        gsap.set(image, { autoAlpha: 0, scale: 1.04 });
+      }
+    });
+
+    if (
+      visibleIndex !== -1 &&
+      visibleIndex !== activePreviewIndex &&
+      images[visibleIndex]
+    ) {
+      transition.to(images[visibleIndex], {
+        autoAlpha: 0,
+        duration: 0.35,
+        ease: 'none',
+      });
+    }
+
+    if (activePreviewIndex !== null && images[activePreviewIndex]) {
+      const activeImage = images[activePreviewIndex];
+      gsap.set(activeImage, { autoAlpha: 0, scale: 1.04 });
+      transition.to(
+        activeImage,
+        {
+          autoAlpha: 1,
+          scale: 1,
+          duration: 0.35,
+          ease: 'power2.out',
+        },
+        visibleIndex !== -1 && visibleIndex !== activePreviewIndex
+          ? '>'
+          : 0,
+      );
+    }
+
+    return () => {
+      transition.kill();
+    };
+  }, [activePreviewIndex]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -61,6 +121,7 @@ export function ProjectsSection({
   }, []);
 
   function hideCard() {
+    changeActivePreview(null);
     const section = sectionRef.current;
     const wasVisible = section?.classList.contains(
       'project-list-cursor-visible',
@@ -79,7 +140,6 @@ export function ProjectsSection({
   useEffect(() => {
     const section = sectionRef.current;
     const card = cardRef.current;
-    const strip = stripRef.current;
     if (!section) return;
     const rows = rowRefs.current.filter(
       (row): row is HTMLAnchorElement => row !== null,
@@ -190,20 +250,6 @@ export function ProjectsSection({
         });
       }
 
-      if (strip && rows.length > 1) {
-        gsap.to(strip, {
-          yPercent: -((rows.length - 1) / rows.length) * 100,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: rows[0],
-            start: 'center center',
-            endTrigger: rows[rows.length - 1],
-            end: 'center center',
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
-        });
-      }
     }, section);
 
     if (card && finePointer && !reducedMotion) {
@@ -226,16 +272,17 @@ export function ProjectsSection({
     }) => {
       const pointerX = position.x + window.scrollX;
       const pointerY = position.y + window.scrollY;
+      const hoveredRowIndex = rowDocumentBounds.findIndex(
+        (bounds) =>
+          pointerX >= bounds.left &&
+          pointerX <= bounds.right &&
+          pointerY >= bounds.top &&
+          pointerY < bounds.bottom - 1,
+      );
       const overRow =
         pointerWithinRowsRef.current &&
         position.inside &&
-        rowDocumentBounds.some(
-          (bounds) =>
-            pointerX >= bounds.left &&
-            pointerX <= bounds.right &&
-            pointerY >= bounds.top &&
-            pointerY < bounds.bottom - 1,
-        );
+        hoveredRowIndex !== -1;
 
       if (
         !overRow ||
@@ -249,6 +296,7 @@ export function ProjectsSection({
         return;
       }
 
+      changeActivePreview(hoveredRowIndex);
       moveCardX?.(position.x);
       moveCardY?.(position.y);
       if (!section.classList.contains('project-list-cursor-visible')) {
@@ -276,6 +324,7 @@ export function ProjectsSection({
     return () => {
       unsubscribe();
       pointerWithinRowsRef.current = false;
+      changeActivePreview(null);
       window.removeEventListener('resize', refreshBounds);
       ScrollTrigger.removeEventListener('refresh', refreshBounds);
       section.classList.remove('project-list-cursor-visible');
@@ -302,23 +351,23 @@ export function ProjectsSection({
       ref={sectionRef}
       id="projects"
       data-theme="light"
-      className="project-list bg-[#EFECE6] text-[#141414]"
+      className="project-list bg-bg py-[clamp(88px,12vw,160px)] text-text"
     >
-      <div className="bg-[#F4F1EA]">
-        <div className="mx-auto flex min-h-[52svh] max-w-[1440px] items-center px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-          <h2 className="projects-intro-heading max-w-[820px] text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.98] font-normal tracking-[-0.045em]">
-            A closer look at my projects
-          </h2>
+      <div>
+        <div className="mx-auto flex min-h-[52svh] max-w-[1440px] items-center px-5 sm:px-8 lg:px-12">
+          <div className="section-title max-w-[820px]">
+            <p className="section-title section-title-label">
+              <span className="text-accent">02</span>
+              <span className="text-muted"> / Selected Projects</span>
+            </p>
+            <h2 className="projects-intro-heading section-title section-title-heading">
+              A closer look at my projects
+            </h2>
+          </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="border-b border-[#141414]/15 pb-4">
-          <h2 className="font-mono text-xs uppercase tracking-widest text-[#141414]/60">
-            02 / Selected Projects
-          </h2>
-        </div>
-
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div
           ref={rowsWrapperRef}
           onPointerEnter={(event) => {
@@ -344,7 +393,7 @@ export function ProjectsSection({
                 href={`/projects/${project.slug}`}
                 aria-label={`Open ${project.fullTitle} project page`}
                 onClick={(event) => onProjectNavigate(event, project.slug)}
-                className={`project-list-row relative grid grid-cols-1 items-center gap-y-2 py-8 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] md:min-h-[60vh] md:gap-x-6 md:py-0 ${
+                className={`project-list-row relative grid grid-cols-1 items-center gap-y-2 py-8 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:min-h-[60vh] md:gap-x-6 md:py-0 ${
                   numberFirst
                     ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,2.7fr)]'
                     : 'md:grid-cols-[minmax(0,2.7fr)_minmax(0,1fr)]'
@@ -376,7 +425,7 @@ export function ProjectsSection({
                   height={project.cardImage.height}
                   loading="lazy"
                   decoding="async"
-                  className="order-3 mt-4 aspect-[3/4] w-full rounded-2xl object-cover md:hidden"
+                  className="order-3 mt-4 aspect-[3/4] w-full rounded-3xl object-cover md:hidden"
                 />
                 <span
                   aria-hidden="true"
@@ -443,34 +492,26 @@ export function ProjectsSection({
       <div
         ref={cardRef}
         aria-hidden="true"
-        className="project-preview-card pointer-events-none fixed left-0 top-0 z-[60] aspect-[3/4] w-[clamp(260px,25vw,400px)] overflow-hidden rounded-[4px] opacity-0 will-change-transform"
+        className="project-preview-card pointer-events-none fixed left-0 top-0 z-[60] aspect-[3/4] w-[clamp(220px,20vw,320px)] overflow-hidden rounded-[14px] border border-border opacity-0 will-change-transform"
       >
-        <div
-          ref={stripRef}
-          className="project-preview-strip absolute left-0 top-0 flex w-full flex-col"
-          style={{ height: `${cvData.projects.length * 100}%` }}
-        >
-          {cvData.projects.map((project) => (
-            <div
-              key={project.slug}
-              className="relative w-full shrink-0"
-              style={{ height: `${100 / cvData.projects.length}%` }}
-            >
-              <img
-                src={previewAssetsReady ? project.cardImage.src : undefined}
-                alt={project.cardImage.alt}
-                width={project.cardImage.width}
-                height={project.cardImage.height}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
-          ))}
-        </div>
+        {cvData.projects.map((project, index) => (
+          <img
+            key={project.slug}
+            ref={(element) => {
+              previewImageRefs.current[index] = element;
+            }}
+            src={previewAssetsReady ? project.cardImage.src : undefined}
+            alt={project.cardImage.alt}
+            width={project.cardImage.width}
+            height={project.cardImage.height}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="project-preview-image absolute inset-0 h-full w-full object-cover object-top"
+          />
+        ))}
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="rounded-full bg-[#EFECE6]/90 px-[22px] py-[14px] text-base font-normal text-[#141414]">
+          <span className="project-preview-label rounded-full font-normal">
             View project
           </span>
         </span>

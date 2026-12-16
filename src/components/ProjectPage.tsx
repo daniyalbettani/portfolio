@@ -66,11 +66,11 @@ function splitTitleIntoLines(title: string) {
 
 function ProjectNotFound() {
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-[#EFECE6] px-5 text-center text-[#141414]">
+    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-bg px-5 text-center text-text">
       <h1 className="text-4xl font-medium">Project not found</h1>
       <Link
         to="/"
-        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#141414] px-6 text-sm font-medium text-[#EFECE6] hover:opacity-80"
+        className="inline-flex min-h-11 items-center justify-center rounded-full bg-charcoal px-6 text-sm font-medium text-cream hover:bg-accent hover:text-charcoal"
       >
         Back home
       </Link>
@@ -456,10 +456,10 @@ export function ProjectPage({
     <main
       ref={rootRef}
       data-theme="light"
-      className="project-page min-h-screen overflow-x-clip bg-[#EFECE6] text-[#141414]"
+      className="project-page min-h-screen overflow-x-clip bg-bg text-text"
     >
       <div className="mx-auto max-w-[1440px] px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-28 lg:px-12">
-        <header className="flex items-center justify-between border-b border-[#D6D1C7] py-6 sm:py-8">
+        <header className="flex items-center justify-between border-b border-border py-6 sm:py-8">
           <Link
             ref={projectNameRef}
             to="/"
@@ -473,7 +473,7 @@ export function ProjectPage({
             to="/"
             replace
             state={backToProjectsState()}
-            className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/65 transition-colors hover:text-[#141414] sm:text-xs"
+            className="inline-flex items-center gap-2 font-sans text-sm uppercase tracking-[0.16em] text-muted transition-colors hover:text-text"
           >
             <ArrowDownLeft className="h-4 w-4" />
             Back to projects
@@ -481,12 +481,12 @@ export function ProjectPage({
         </header>
 
         <section className="project-hero pt-14 sm:pt-20 lg:pt-28">
-          <p className="project-hero-tag inline-flex items-center gap-2 rounded-full border border-[#D6D1C7] bg-[#F4F1EA] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/75 sm:text-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#141414]" />
+          <p className="project-hero-tag inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 font-sans text-sm uppercase tracking-[0.16em] text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-charcoal" />
             {presentation.tag}
           </p>
 
-          <h1 className="mt-8 max-w-[1220px] text-[clamp(3.2rem,9.3vw,9rem)] leading-[0.88] font-normal tracking-[-0.065em] [text-wrap:balance]">
+          <h1 className="mt-8 max-w-[1220px] text-[clamp(3.2rem,9.3vw,9rem)] leading-[0.88] font-normal tracking-[-0.02em] [text-wrap:balance]">
             {titleLines.map((line, index) => (
               <span
                 className="project-title-line block"
@@ -497,15 +497,15 @@ export function ProjectPage({
             ))}
           </h1>
 
-          <div className="mt-12 grid border-y border-[#D6D1C7] sm:mt-16 sm:grid-cols-2 md:grid-cols-4">
+          <div className="mt-12 grid border-y border-border sm:mt-16 sm:grid-cols-2 md:grid-cols-4">
             {presentation.meta.map((item, index) => (
               <div
-                className={`project-meta-item min-w-0 border-t border-[#D6D1C7] px-4 py-5 first:border-t-0 sm:px-5 sm:py-6 md:border-t-0 md:border-l md:first:border-l-0 md:first:pl-0 ${
+                className={`project-meta-item min-w-0 border-t border-border px-4 py-5 first:border-t-0 sm:px-5 sm:py-6 md:border-t-0 md:border-l md:first:border-l-0 md:first:pl-0 ${
                   index === 0 ? 'sm:border-t-0' : ''
                 }`}
                 key={item.label}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#141414]/50 sm:text-xs">
+                <p className="font-sans text-sm uppercase tracking-[0.15em] text-muted">
                   {item.label}
                 </p>
                 <p className="mt-3 max-w-[220px] text-base leading-snug sm:text-lg">
@@ -522,7 +522,7 @@ export function ProjectPage({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-12 items-center gap-4 rounded-full bg-[#141414] px-6 text-sm text-[#EFECE6] shadow-[0_8px_24px_rgba(20,20,20,0.12)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
+                className="group inline-flex min-h-12 items-center gap-4 rounded-full bg-charcoal px-6 text-sm text-cream transition-[background-color,color,transform] duration-300 hover:-translate-y-1 hover:bg-accent hover:text-charcoal focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               >
                 Live Demo
                 <MoveUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -534,7 +534,7 @@ export function ProjectPage({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-12 items-center gap-4 rounded-full border border-[#D6D1C7] bg-[#F4F1EA] px-6 text-sm transition-colors duration-300 hover:border-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141414]"
+                className="group inline-flex min-h-12 items-center gap-4 rounded-full border border-border bg-surface px-6 text-sm transition-colors duration-300 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               >
                 GitHub Source
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -543,7 +543,7 @@ export function ProjectPage({
           </div>
         </section>
 
-        <figure className="project-reveal project-reveal-image project-parallax-frame mt-14 overflow-hidden rounded-2xl border border-[#E2DDD5] bg-[#F4F1EA] shadow-[0_28px_90px_rgba(20,20,20,0.1)] sm:mt-20">
+        <figure className="project-reveal project-reveal-image project-parallax-frame mt-14 overflow-hidden rounded-3xl border border-border bg-surface sm:mt-20">
           <div className="relative aspect-[16/9] overflow-hidden">
             <img
               src={presentation.heroVisual.src}
@@ -557,7 +557,7 @@ export function ProjectPage({
               className="project-parallax absolute -top-[5%] block h-[110%] w-full object-cover"
             />
           </div>
-          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD5] px-4 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#141414]/55 sm:px-6 sm:py-4 sm:text-[10px]">
+          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 font-sans text-sm uppercase tracking-[0.14em] text-muted sm:px-6 sm:py-4">
             <span>{project.listTitle}</span>
             <span>Product interface · {presentation.meta[2].value}</span>
           </figcaption>
@@ -565,20 +565,20 @@ export function ProjectPage({
 
         <section className="project-reveal mt-16 grid gap-8 sm:mt-24 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:items-end md:gap-16">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 sm:text-xs">
+            <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
               The experience
             </p>
-            <h2 className="mt-4 max-w-xl text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.95] tracking-[-0.05em]">
+            <h2 className="mt-4 max-w-xl text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
               {presentation.secondaryTitle}
             </h2>
           </div>
-          <p className="max-w-2xl text-lg leading-relaxed text-[#141414]/70 sm:text-xl">
+          <p className="max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">
             {presentation.secondaryDescription}
           </p>
         </section>
 
         <section className="project-reveal project-reveal-image project-parallax-frame mt-10 grid gap-8 sm:mt-14 md:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] md:items-center md:gap-12">
-          <figure className="overflow-hidden rounded-2xl border border-[#E2DDD5] bg-[#F4F1EA] shadow-[0_24px_70px_rgba(20,20,20,0.08)]">
+          <figure className="overflow-hidden rounded-3xl border border-border bg-surface">
             <div className="relative aspect-[16/10] overflow-hidden">
               <img
                 src={presentation.secondVisual.src}
@@ -596,7 +596,7 @@ export function ProjectPage({
                     (highlight) => (
                       <span
                         key={highlight}
-                        className="rounded-full border border-white/35 bg-[#EFECE6]/90 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#141414] shadow-sm backdrop-blur-sm transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:bg-[#141414] hover:text-[#EFECE6]"
+                        className="rounded-full border border-border bg-bg px-[18px] py-[10px] font-sans text-[15px] uppercase tracking-[0.1em] text-text backdrop-blur-sm transition-[background-color,color,transform] duration-300 hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-charcoal"
                       >
                         {highlight}
                       </span>
@@ -605,7 +605,7 @@ export function ProjectPage({
                 </div>
               )}
             </div>
-            <figcaption className="border-t border-[#E2DDD5] px-4 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#141414]/55 sm:px-5 sm:py-4 sm:text-[10px]">
+            <figcaption className="border-t border-border px-4 py-3 font-sans text-sm uppercase tracking-[0.14em] text-muted sm:px-5 sm:py-4">
               {isVoiceProject(project)
                 ? 'Operations view · Kitchen dispatch'
                 : 'Evaluation view · Performance analytics'}
@@ -613,15 +613,15 @@ export function ProjectPage({
           </figure>
 
           <div className="md:py-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 sm:text-xs">
+            <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
               Built for the full journey
             </p>
-            <h3 className="mt-4 text-2xl leading-tight tracking-[-0.04em] sm:text-3xl">
+            <h3 className="mt-4 text-2xl leading-tight tracking-[-0.02em] sm:text-3xl">
               {isVoiceProject(project)
                 ? 'One clear handoff from conversation to fulfillment.'
                 : 'A session that turns practice into measurable progress.'}
             </h3>
-            <p className="mt-5 max-w-lg leading-relaxed text-[#141414]/70 sm:text-lg">
+            <p className="mt-5 max-w-lg leading-relaxed text-muted sm:text-lg">
               {isVoiceProject(project)
                 ? 'The customer-facing ordering flow and the restaurant operations dashboard are designed as two views of the same live order lifecycle.'
                 : 'Question delivery, answer capture, scoring, and feedback come together in a single reviewable interview flow.'}
@@ -629,41 +629,41 @@ export function ProjectPage({
           </div>
         </section>
 
-        <section className="mt-20 border-t border-[#D6D1C7] pt-8 sm:mt-28 sm:pt-10">
+        <section className="mt-20 border-t border-border pt-8 sm:mt-28 sm:pt-10">
           <div className="project-reveal flex flex-wrap items-end justify-between gap-5">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 sm:text-xs">
+              <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
                 01 / Capabilities
               </p>
-              <h2 className="mt-3 text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.05em]">
+              <h2 className="mt-3 text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
                 Made to feel effortless.
               </h2>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[#141414]/60 sm:text-base">
+            <p className="max-w-sm text-sm leading-relaxed text-muted sm:text-base">
               A considered interface, backed by practical engineering choices.
             </p>
           </div>
 
-          <div className="mt-8 grid border-t border-[#D6D1C7] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
             {presentation.features.map((feature, index) => (
               <article
-                className="project-reveal min-h-[245px] border-b border-[#D6D1C7] py-6 sm:px-5 sm:py-7 lg:border-l lg:first:border-l-0 lg:first:pl-0"
+                className="project-reveal min-h-[245px] border-b border-border py-6 sm:px-5 sm:py-7 lg:border-l lg:first:border-l-0 lg:first:pl-0"
                 key={feature.title}
               >
-                <p className="font-mono text-[10px] tracking-[0.14em] text-[#141414]/45">
+                <p className="font-sans text-sm tracking-[0.14em] text-muted">
                   {String(index + 1).padStart(2, '0')}
                 </p>
-                <h3 className="mt-8 text-xl tracking-[-0.03em] sm:text-2xl">
+                <h3 className="mt-8 text-xl tracking-[-0.02em] sm:text-2xl">
                   {feature.title}
                 </h3>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#141414]/65 sm:text-base">
+                <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted sm:text-base">
                   {feature.description}
                 </p>
                 {feature.stack && (
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {project.tech.map((item) => (
                       <li
-                        className="rounded-full border border-[#D6D1C7] bg-[#F4F1EA] px-3 py-1.5 text-xs text-[#141414]/75"
+                        className="rounded-full border border-border bg-surface px-[18px] py-[10px] text-[15px] text-muted transition-colors hover:border-accent hover:bg-accent hover:text-charcoal"
                         key={item}
                       >
                         {item}
@@ -677,11 +677,11 @@ export function ProjectPage({
         </section>
 
         <section className="mt-20 sm:mt-28">
-          <div className="project-reveal border-t border-[#D6D1C7] pt-8 sm:pt-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#141414]/50 sm:text-xs">
+          <div className="project-reveal border-t border-border pt-8 sm:pt-10">
+            <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
               02 / Process & Execution
             </p>
-            <h2 className="mt-3 max-w-3xl text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.05em]">
+            <h2 className="mt-3 max-w-3xl text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
               Thoughtful from architecture to outcome.
             </h2>
           </div>
@@ -689,16 +689,16 @@ export function ProjectPage({
           <div className="mt-8 grid gap-3 md:grid-cols-3">
             {presentation.process.map((item, index) => (
               <article
-                className="project-reveal min-h-[230px] rounded-xl border border-[#D6D1C7] bg-[#F4F1EA] p-5 sm:p-7"
+                className="project-reveal min-h-[230px] rounded-3xl border border-border bg-surface p-5 transition-[border-color,transform] hover:-translate-y-1 hover:border-accent sm:p-7"
                 key={item.title}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#141414]/45">
+                <p className="font-sans text-sm uppercase tracking-[0.14em] text-muted">
                   Step {String(index + 1).padStart(2, '0')}
                 </p>
-                <h3 className="mt-10 text-xl tracking-[-0.03em] sm:text-2xl">
+                <h3 className="mt-10 text-xl tracking-[-0.02em] sm:text-2xl">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#141414]/65 sm:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
                   {item.description}
                 </p>
               </article>
@@ -714,18 +714,19 @@ export function ProjectPage({
             ref={nextProjectRef}
             to={`/projects/${nextProject.slug}`}
             onClick={handleNextProjectNavigate}
-            className="group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl bg-[#141414] p-6 text-[#EFECE6] transition-transform duration-500 hover:-translate-y-1 sm:min-h-[280px] sm:p-10 lg:p-14"
+            data-theme="dark"
+            className="group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl border border-[var(--line-on-dark)] bg-charcoal-2 p-6 text-cream transition-transform duration-500 hover:-translate-y-1 sm:min-h-[280px] sm:p-10 lg:p-14"
           >
             <div className="flex items-center justify-between gap-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.17em] text-[#EFECE6]/55 sm:text-xs">
+              <span className="font-sans text-sm uppercase tracking-[0.17em] text-muted">
                 Next Project
               </span>
               <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </div>
-            <span className="max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.055em] [text-wrap:balance]">
+            <span className="max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.02em] [text-wrap:balance]">
               {nextProject.fullTitle}
             </span>
-            <span className="mt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#EFECE6]/55 sm:text-xs">
+            <span className="mt-5 font-sans text-sm uppercase tracking-[0.14em] text-muted">
               Explore the case study
             </span>
           </Link>

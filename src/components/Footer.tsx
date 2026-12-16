@@ -14,31 +14,32 @@ const footerNavIds = new Set(['home', 'about', 'projects', 'contact']);
 export function Footer() {
   const { scrollTo } = useSiteMotion();
   const footerRef = useRef<HTMLElement>(null);
-  const stage2BackgroundRef = useRef<HTMLDivElement>(null);
-  const stage3BackgroundRef = useRef<HTMLDivElement>(null);
+  const coralBackgroundRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const headlineMeasureRef = useRef<HTMLSpanElement>(null);
   const underlineRef = useRef<HTMLSpanElement>(null);
   const footerLinksRef = useRef<HTMLElement>(null);
-  const nameRef = useRef<SVGSVGElement>(null);
-  const floatingCardRef = useRef<HTMLElement>(null);
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const nameMeasureRef = useRef<HTMLSpanElement>(null);
+  const floatingCardRef = useRef<HTMLDivElement>(null);
   const cardFaceRef = useRef<HTMLDivElement>(null);
 
   const nextSteps = [
     {
-      label: 'SAY HELLO',
-      text: 'Send me an email',
+      label: 'EMAIL',
+      text: 'SEND ME A MESSAGE',
       href: `mailto:${cvData.email}`,
       external: false,
     },
     {
-      label: 'EXTRA STEP',
-      text: 'Check my LinkedIn',
+      label: 'LINKEDIN',
+      text: 'CONNECT WITH ME',
       href: toExternalUrl(cvData.linkedin),
       external: true,
     },
     {
-      label: 'NEXT STEP',
-      text: 'See my GitHub',
+      label: 'GITHUB',
+      text: 'SEE MY CODE',
       href: toExternalUrl(cvData.github),
       external: true,
     },
@@ -64,6 +65,81 @@ export function Footer() {
   ];
 
   useEffect(() => {
+    const headline = headlineRef.current;
+    const headlineMeasure = headlineMeasureRef.current;
+    const name = nameRef.current;
+    const nameMeasure = nameMeasureRef.current;
+    if (!headline || !headlineMeasure || !name || !nameMeasure) return;
+
+    let disposed = false;
+    let resizeTimer = 0;
+
+    const fitText = (
+      element: HTMLElement,
+      measure: HTMLElement,
+      availableWidth: number,
+      candidates: string[],
+    ) => {
+      if (availableWidth <= 0) return;
+
+      measure.style.fontSize = '100px';
+      let measuredWidth = 0;
+      candidates.forEach((candidate) => {
+        measure.textContent = candidate;
+        measuredWidth = Math.max(
+          measuredWidth,
+          measure.getBoundingClientRect().width,
+        );
+      });
+      if (measuredWidth <= 0) return;
+
+      let fontSize = (availableWidth / measuredWidth) * 100;
+      element.style.fontSize = `${fontSize}px`;
+      while (element.scrollWidth > availableWidth && fontSize > 1) {
+        fontSize -= 1;
+        element.style.fontSize = `${fontSize}px`;
+      }
+      element.style.fontSize = `${fontSize * 0.98}px`;
+    };
+
+    const fitFooterText = () => {
+      if (disposed) return;
+      const headlineWidth = headline.clientWidth;
+      const nameWidth = name.parentElement?.clientWidth ?? 0;
+      fitText(
+        headline,
+        headlineMeasure,
+        headlineWidth,
+        ['YOU REACHED THE END.', "LET'S WORK TOGETHER."],
+      );
+      fitText(name, nameMeasure, nameWidth, ['DANIYAL']);
+    };
+
+    const scheduleFit = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(fitFooterText, 150);
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleFit);
+    if (headline.parentElement) resizeObserver.observe(headline.parentElement);
+    if (name.parentElement) resizeObserver.observe(name.parentElement);
+    void document.fonts.ready.then(() => {
+      if (disposed) return;
+      fitFooterText();
+    });
+    window.addEventListener('resize', scheduleFit);
+    ScrollTrigger.addEventListener('refresh', scheduleFit);
+
+    return () => {
+      disposed = true;
+      window.clearTimeout(resizeTimer);
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', scheduleFit);
+      ScrollTrigger.removeEventListener('refresh', scheduleFit);
+    };
+  }, []);
+
+  useEffect(() => {
     const footer = footerRef.current;
     if (!footer) return;
 
@@ -71,12 +147,37 @@ export function Footer() {
     if (prefersReducedMotion()) return;
 
     const styles = getComputedStyle(footer);
-    const stage2Text = styles.getPropertyValue('--footer-stage-2-text').trim();
-    const stage3Text = styles.getPropertyValue('--footer-stage-3-text').trim();
+    const cream = styles.getPropertyValue('--cream').trim();
+    const charcoal = styles.getPropertyValue('--charcoal').trim();
     const finePointer = window.matchMedia(
       '(hover: hover) and (pointer: fine)',
     ).matches;
     const hoverAnimations = new Map<HTMLElement, gsap.core.Tween>();
+    const textBlocks = Array.from(
+      footer.querySelectorAll<HTMLElement>('[data-footer-text-block]'),
+    );
+
+    const updateTextColors = (progress: number) => {
+      const footerBounds = footer.getBoundingClientRect();
+      const wipeEdge = footerBounds.height * (1 - progress);
+      textBlocks.forEach((block) => {
+        const bounds = block.getBoundingClientRect();
+        const clippingWindow = block.closest<HTMLElement>(
+          '.footer-name-window',
+        );
+        const clippingBounds = clippingWindow?.getBoundingClientRect();
+        const visibleTop = clippingBounds
+          ? Math.max(bounds.top, clippingBounds.top)
+          : bounds.top;
+        const visibleBottom = clippingBounds
+          ? Math.min(bounds.bottom, clippingBounds.bottom)
+          : bounds.bottom;
+        const center =
+          (visibleTop + Math.max(visibleTop, visibleBottom)) / 2 -
+          footerBounds.top;
+        block.style.color = center >= wipeEdge ? charcoal : cream;
+      });
+    };
 
     function animateHover(element: HTMLElement, vars: gsap.TweenVars) {
       hoverAnimations.get(element)?.kill();
@@ -87,48 +188,33 @@ export function Footer() {
     }
 
     const ctx = gsap.context(() => {
-      gsap.set(footer, {
-        '--footer-current-text': styles
-          .getPropertyValue('--footer-stage-1-text')
-          .trim(),
-      });
-
       const scrollTimeline = gsap.timeline({
         scrollTrigger: {
           trigger: footer,
           start: 'top bottom',
-          end: 'bottom bottom',
-          scrub: 1,
+          end: () =>
+            `+=${Math.max(
+              footer.offsetHeight - window.innerHeight,
+              window.innerHeight * 0.75,
+            )}`,
+          scrub: true,
           invalidateOnRefresh: true,
+          onUpdate: (self) => updateTextColors(self.progress),
+          onRefresh: (self) => updateTextColors(self.progress),
         },
       });
 
       scrollTimeline
         .fromTo(
-          stage2BackgroundRef.current,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.5, ease: 'none' },
-          0,
-        )
-        .fromTo(
-          footer,
-          { '--footer-current-text': styles
-            .getPropertyValue('--footer-stage-1-text')
-            .trim() },
-          { '--footer-current-text': stage2Text, duration: 0.5, ease: 'none' },
-          0,
-        )
-        .fromTo(
-          stage3BackgroundRef.current,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.5, ease: 'none' },
-          0.5,
-        )
-        .to(
-          footer,
-          { '--footer-current-text': stage3Text, duration: 0.5, ease: 'none' },
-          0.5,
+          coralBackgroundRef.current,
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1,
+            ease: 'none',
+          },
         );
+      updateTextColors(scrollTimeline.scrollTrigger?.progress ?? 0);
 
       if (finePointer) {
         if (headlineRef.current) {
@@ -269,22 +355,25 @@ export function Footer() {
       className="footer-color-scroll footer-custom-cursor-zone relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
       <div
-        ref={stage2BackgroundRef}
+        ref={coralBackgroundRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-0"
-        style={{ backgroundColor: 'var(--footer-stage-2-background)' }}
+        className="footer-coral-wipe pointer-events-none absolute inset-0 z-0"
       />
-      <div
-        ref={stage3BackgroundRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-0"
-        style={{ backgroundColor: 'var(--footer-stage-3-background)' }}
-      />
-      <div className="relative z-10 mx-auto flex w-full max-w-[1800px] flex-1 flex-col px-5 pt-6 sm:px-8 sm:pt-10 lg:px-12">
-        <section aria-labelledby="next-steps-heading">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1800px] flex-1 flex-col px-9 pt-6 sm:pt-10">
+        <span
+          ref={headlineMeasureRef}
+          aria-hidden="true"
+          className="footer-fit-measure font-sans font-medium uppercase tracking-[-0.02em]"
+        />
+        <span
+          ref={nameMeasureRef}
+          aria-hidden="true"
+          className="footer-fit-measure footer-name-fit"
+        />
+        <section data-footer-text-block aria-labelledby="next-steps-heading">
           <h2
             id="next-steps-heading"
-            className="font-footer-mono text-[10px] font-bold uppercase tracking-[0.18em] sm:text-xs"
+            className="font-sans text-sm font-semibold uppercase tracking-[0.18em]"
           >
             Next steps
           </h2>
@@ -292,7 +381,7 @@ export function Footer() {
             {nextSteps.map((step, index) => (
               <li
                 key={step.label}
-                className={`flex flex-col gap-1.5 py-3 font-footer-mono text-[10px] font-bold uppercase tracking-[0.1em] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5 sm:text-xs ${
+                className={`flex flex-col gap-1.5 py-3 font-sans text-sm font-semibold uppercase tracking-[0.1em] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5 ${
                   index < nextSteps.length - 1
                     ? 'border-b border-dotted border-current/50'
                     : ''
@@ -309,9 +398,12 @@ export function Footer() {
                   href={step.href}
                   target={step.external ? '_blank' : undefined}
                   rel={step.external ? 'noopener noreferrer' : undefined}
-                  className="inline-flex min-h-8 items-center self-end underline decoration-1 underline-offset-4 sm:self-auto"
+                  className="footer-link-underline inline-flex min-h-8 items-center gap-2 self-end sm:self-auto"
                 >
-                  {step.text}
+                  <span>{step.text}</span>
+                  <span aria-hidden="true" className="footer-next-arrow">
+                    →
+                  </span>
                 </a>
               </li>
             ))}
@@ -320,7 +412,8 @@ export function Footer() {
 
         <h1
           ref={headlineRef}
-          className="mt-10 font-display text-[clamp(1.65rem,10vw,12rem)] leading-[0.91] tracking-[-0.025em] sm:mt-14"
+          data-footer-text-block
+          className="mt-10 pt-[0.16em] font-sans font-medium uppercase leading-[0.95] tracking-[-0.02em] sm:mt-14"
         >
           <span className="block whitespace-nowrap">YOU REACHED THE END.</span>
           <span className="mt-1 block whitespace-nowrap">
@@ -329,7 +422,7 @@ export function Footer() {
               <span
                 ref={underlineRef}
                 aria-hidden="true"
-                className="absolute -bottom-[0.11em] left-0 h-[0.075em] w-full origin-left bg-current"
+                className="footer-stage-one-underline absolute -bottom-[0.11em] left-0 h-[0.075em] w-full origin-left"
               />
             </span>
           </span>
@@ -337,8 +430,9 @@ export function Footer() {
 
         <nav
           ref={footerLinksRef}
+          data-footer-text-block
           aria-label="Footer"
-          className="mt-10 flex flex-col gap-4 border-t border-current/40 pt-4 font-footer-mono text-[10px] font-bold uppercase tracking-[0.08em] sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:text-xs"
+          className="mt-10 flex flex-col gap-4 border-t border-current/40 pt-4 font-sans text-sm font-semibold uppercase tracking-[0.08em] sm:mt-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <ul className="flex flex-wrap items-center gap-x-2 gap-y-2">
             {footerNavLinks.map((link, index) => (
@@ -348,7 +442,7 @@ export function Footer() {
                   onClick={(event) =>
                     scrollToSection(event, link.id, scrollTo)
                   }
-                  className="inline-flex min-h-8 items-center underline-offset-4 hover:underline"
+                  className="footer-link-underline inline-flex min-h-8 items-center"
                 >
                   {link.label}
                 </a>
@@ -366,7 +460,7 @@ export function Footer() {
                   href={link.href}
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
-                  className="inline-flex min-h-8 items-center underline-offset-4 hover:underline"
+                  className="footer-link-underline inline-flex min-h-8 items-center"
                 >
                   {link.label}
                 </a>
@@ -380,44 +474,39 @@ export function Footer() {
 
         <div
           aria-hidden="true"
-          className="mt-auto h-[clamp(6.75rem,19vw,18rem)] shrink-0"
+          className="mt-auto h-[clamp(6.75rem,11vw,13rem)] shrink-0"
         />
       </div>
 
       <div
-        aria-hidden="true"
-        className="footer-name-window pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(6.75rem,19vw,18rem)] overflow-hidden"
+        className="footer-name-window pointer-events-none absolute bottom-0 h-[clamp(6.75rem,11vw,13rem)] overflow-hidden"
       >
-        <svg
+        <span
           ref={nameRef}
-          viewBox="0 0 1200 260"
-          preserveAspectRatio="none"
-          className="absolute bottom-[-42%] left-0 h-[142%] w-full"
+          data-footer-text-block
+          className="footer-name-fit footer-name-oversized absolute left-0 block whitespace-nowrap"
         >
-          <text
-            x="0"
-            y="255"
-            textLength="1200"
-            lengthAdjust="spacingAndGlyphs"
-            fontFamily="Anton, sans-serif"
-            fontSize="300"
-            fill="currentColor"
-          >
-            DANIYAL
-          </text>
-        </svg>
+          DANIYAL
+        </span>
       </div>
 
       <aside
-        ref={floatingCardRef}
-        className="absolute right-4 bottom-4 z-20 will-change-transform sm:right-6 sm:bottom-6"
+        className="footer-floating-card absolute z-20 w-max max-w-[260px]"
       >
-        <div
-          ref={cardFaceRef}
-          className="rotate-[-6deg] bg-[var(--footer-stage-3-text)] px-4 py-3 font-footer-mono text-[10px] font-bold leading-relaxed text-[var(--footer-stage-3-background)] shadow-lg sm:px-6 sm:py-4 sm:text-xs"
-        >
-          <p>{cvData.name}</p>
-          <p>Open to work · {cvData.location}</p>
+        <div ref={floatingCardRef} className="will-change-transform">
+          <div
+            ref={cardFaceRef}
+            className="rotate-[-6deg] rounded-3xl border border-[var(--line-on-light)] bg-cream px-4 py-2 font-sans text-sm font-semibold leading-normal text-charcoal sm:px-6 sm:py-3"
+          >
+            <p>{cvData.name}</p>
+            <p className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-charcoal"
+              />
+              Open to work · {cvData.location}
+            </p>
+          </div>
         </div>
       </aside>
     </footer>

@@ -78,7 +78,7 @@ export const cvData: CVData = {
     menuLabel: 'Menu',
     menuItems: [
       { label: 'Home', id: 'home' },
-      { label: 'About', id: 'about' },
+      { label: 'About', id: 'profile' },
       { label: 'Projects', id: 'projects' },
       { label: 'Skills', id: 'skills' },
       { label: 'Contact', id: 'contact' },

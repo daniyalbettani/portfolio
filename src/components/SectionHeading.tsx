@@ -12,6 +12,7 @@ interface SectionHeadingProps {
 
 export function SectionHeading({ label, title }: SectionHeadingProps) {
   const headingRef = useRef<HTMLDivElement>(null);
+  const labelParts = /^(\d+)\s*\/\s*(.*)$/.exec(label);
 
   useEffect(() => {
     const heading = headingRef.current;
@@ -37,11 +38,18 @@ export function SectionHeading({ label, title }: SectionHeadingProps) {
   }, []);
 
   return (
-    <div ref={headingRef} className="mb-8">
-      <p className="section-heading-reveal font-mono text-xs uppercase tracking-widest text-accent">
-        {label}
+    <div ref={headingRef} className="section-title">
+      <p className="section-title section-title-label section-heading-reveal">
+        {labelParts ? (
+          <>
+            <span className="text-accent">{labelParts[1]}</span>
+            <span className="text-muted"> / {labelParts[2]}</span>
+          </>
+        ) : (
+          <span className="text-muted">{label}</span>
+        )}
       </p>
-      <h2 className="section-heading-reveal mt-2 text-2xl font-bold tracking-tight text-text sm:text-3xl">
+      <h2 className="section-title section-title-heading section-heading-reveal">
         {title}
       </h2>
     </div>

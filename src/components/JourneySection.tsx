@@ -40,7 +40,7 @@ export function JourneySection() {
       id="journey"
       data-theme="light"
       ref={sectionRef}
-      className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
+      className="theme-full-bleed-section mx-auto max-w-[1400px] bg-bg px-6 py-[clamp(88px,12vw,160px)] text-text"
     >
       <SectionHeading label="04 / Journey" title="Education Journey" />
 
@@ -51,39 +51,37 @@ export function JourneySection() {
           return (
             <div
               key={`${edu.degree}-${edu.period}`}
-              className="journey-step group relative grid gap-6 rounded-2xl border border-border bg-surface p-6 hover:border-accent/50 sm:grid-cols-12 sm:items-center sm:p-8"
+              className="journey-step theme-card-hover group relative grid gap-6 rounded-3xl border border-border bg-surface p-6 sm:grid-cols-12 sm:items-center sm:p-8"
             >
-              {/* Large Step Number */}
               <div className="flex items-center justify-between sm:col-span-3 sm:block">
-                <span className="font-mono text-5xl font-bold tracking-tighter text-accent/35 group-hover:text-accent sm:text-7xl">
+                <span className="font-sans text-5xl font-bold tracking-tighter text-transparent [-webkit-text-stroke:1px_var(--coral)] sm:text-7xl">
                   {stepNumber}
                 </span>
-                <span className="rounded-md border border-border bg-bg px-2.5 py-1 font-mono text-xs text-muted sm:hidden">
+                <span className="rounded-full border border-accent px-[18px] py-[10px] font-sans text-[15px] text-text transition-colors hover:bg-accent hover:text-charcoal sm:hidden">
                   {edu.period}
                 </span>
               </div>
 
-              {/* Step Details */}
-              <div className="border-t border-border pt-5 sm:col-span-9 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
+              <div className="journey-timeline border-t border-border pt-5 sm:col-span-9 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent">
-                    <GraduationCap className="h-4 w-4" />
+                  <div className="inline-flex items-center gap-2 font-sans text-sm uppercase tracking-wider text-muted">
+                    <GraduationCap className="h-4 w-4 text-accent" />
                     <span>Step {stepNumber}</span>
                   </div>
-                  <span className="hidden rounded-md border border-border bg-bg px-2.5 py-1 font-mono text-xs text-muted sm:inline-block">
+                  <span className="hidden rounded-full border border-accent px-[18px] py-[10px] font-sans text-[15px] text-text transition-colors hover:bg-accent hover:text-charcoal sm:inline-block">
                     {edu.period}
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-xl font-bold tracking-tight text-text sm:text-2xl">
+                <h3 className="mt-3 text-xl font-bold tracking-[-0.02em] text-text sm:text-2xl">
                   {edu.degree}
                 </h3>
 
-                <p className="mt-1.5 text-sm text-muted sm:text-base">
+                <p className="mt-1.5 text-[17px] text-muted sm:text-lg">
                   {edu.institution}
                 </p>
 
-                <div className="mt-4 inline-flex items-center rounded-md border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs font-medium text-accent">
+                <div className="mt-4 inline-flex items-center rounded-full border border-accent px-[18px] py-[10px] font-sans text-[15px] font-medium text-text transition-colors hover:bg-accent hover:text-charcoal">
                   {edu.cgpa}
                 </div>
               </div>

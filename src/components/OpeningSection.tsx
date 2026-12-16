@@ -171,7 +171,7 @@ export function OpeningSection({
       ref={sectionRef}
       id="home"
       data-theme="light"
-      className="opening-screen relative h-[100svh] min-h-[100svh] max-h-[100svh] overflow-hidden bg-[#EFECE6] text-[#141414]"
+      className="opening-screen relative h-[100svh] min-h-[100svh] max-h-[100svh] overflow-hidden bg-bg text-text"
     >
       <p
         ref={nameRef}

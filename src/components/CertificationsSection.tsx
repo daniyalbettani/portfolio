@@ -49,7 +49,7 @@ export function CertificationsSection() {
       id="certifications"
       data-theme="light"
       ref={sectionRef}
-      className="mx-auto max-w-5xl border-t border-border px-6 py-20 sm:py-24"
+      className="theme-full-bleed-section mx-auto max-w-[1400px] bg-bg px-6 py-[clamp(88px,12vw,160px)] text-text"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
@@ -63,7 +63,7 @@ export function CertificationsSection() {
             type="button"
             onClick={() => scrollTrack('left')}
             aria-label="Scroll certifications left"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted hover:border-accent hover:text-accent"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-surface p-2.5 text-muted transition-colors duration-[350ms] hover:border-accent hover:bg-accent hover:text-charcoal"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -71,17 +71,16 @@ export function CertificationsSection() {
             type="button"
             onClick={() => scrollTrack('right')}
             aria-label="Scroll certifications right"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border bg-surface p-2.5 text-muted hover:border-accent hover:text-accent"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-surface p-2.5 text-muted transition-colors duration-[350ms] hover:border-accent hover:bg-accent hover:text-charcoal"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Horizontally scrollable row of cards */}
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-color:#D6D1C7_#F4F1EA] [scrollbar-width:thin]"
+        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4"
       >
         {cvData.certifications.map((cert, index) => {
           const certNumber = String(index + 1).padStart(2, '0');
@@ -89,17 +88,17 @@ export function CertificationsSection() {
           return (
             <article
               key={cert.title}
-              className="cert-card flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-2xl border border-border bg-surface p-6 hover:border-accent/50 sm:w-[440px] sm:p-7 lg:w-[520px]"
+              className="cert-card theme-card-hover flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-3xl border border-border bg-surface p-6 sm:w-[440px] sm:p-7 lg:w-[520px]"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-2 text-accent">
                     <BadgeCheck className="h-5 w-5" />
-                    <span className="font-mono text-xs uppercase tracking-wider">
+                    <span className="font-sans text-sm uppercase tracking-wider">
                       Certified
                     </span>
                   </div>
-                  <span className="font-mono text-xs text-muted">
+                  <span className="font-sans text-sm text-muted">
                     {certNumber}
                   </span>
                 </div>
@@ -108,7 +107,7 @@ export function CertificationsSection() {
                   {cert.title}
                 </h3>
 
-                <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                <p className="mt-3 text-[17px] leading-relaxed text-muted sm:text-lg">
                   {cert.description}
                 </p>
               </div>
