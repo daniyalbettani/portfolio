@@ -6,6 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cvData } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
+import { createScrollAwareHover } from '../lib/scrollAwareHover';
 import { SectionHeading } from './SectionHeading';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -45,6 +46,7 @@ interface SkillsSectionProps {
 
 export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [previewAssetsReady, setPreviewAssetsReady] = useState(false);
 
@@ -112,6 +114,21 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    const rows = rowsRef.current;
+    if (!rows) return;
+    const finePointer = window.matchMedia(
+      '(hover: hover) and (pointer: fine)',
+    ).matches;
+    if (!finePointer) return;
+
+    const hover = createScrollAwareHover(rows, '.skill-row', (index) => {
+      setActiveIndex(index);
+    });
+
+    return () => hover.destroy();
+  }, []);
+
   return (
     <section
       id="skills"
@@ -122,8 +139,8 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
       <SectionHeading label="03 / Skills" title="Skills & Expertise" />
 
       <div
+        ref={rowsRef}
         className="skills-rows divide-y divide-border border-y border-border select-none"
-        onPointerLeave={() => setActiveIndex(null)}
       >
         {cvData.skills.map((group, index) => {
           const rowNumber = String(index + 1).padStart(2, '0');
@@ -140,11 +157,6 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
               className={`skill-row group relative grid min-h-[108px] grid-cols-[minmax(0,1fr)_44px] items-center gap-x-4 px-3 py-6 transition-[background-color,opacity] duration-300 sm:px-5 md:grid-cols-[minmax(220px,0.9fr)_minmax(0,1.8fr)_44px] md:gap-6 md:py-7 ${
                 isActive ? 'bg-surface' : ''
               } ${dimRow ? 'opacity-50' : 'opacity-100'} cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent`}
-              onPointerEnter={(event) => {
-                if (event.pointerType === 'mouse') {
-                  setActiveIndex(index);
-                }
-              }}
             >
               <div className="flex min-w-0 items-baseline gap-3 md:gap-4">
                 <span className="shrink-0 font-sans text-sm font-medium text-muted">
@@ -154,7 +166,7 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
                   className={`skill-category-title text-[clamp(26px,2.8vw,42px)] font-medium tracking-[-0.02em] uppercase transition-colors duration-300 ${
                     isActive
                       ? 'text-accent'
-                      : 'text-text group-hover:text-accent group-focus-visible:text-accent'
+                      : 'text-text group-focus-visible:text-accent'
                   }`}
                 >
                   {group.category}

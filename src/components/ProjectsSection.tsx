@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cvData } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
 import { useMagnetic } from '../utils/useMagnetic';
-import { useSiteMotion } from '../utils/useSiteMotion';
+import { createScrollAwareHover, pointer } from '../lib/scrollAwareHover';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,8 +35,6 @@ export function ProjectsSection({
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const previewImageRefs = useRef<(HTMLImageElement | null)[]>([]);
   const activePreviewIndexRef = useRef<number | null>(null);
-  const pointerWithinRowsRef = useRef(false);
-  const { subscribe } = useSiteMotion();
   const [previewAssetsReady, setPreviewAssetsReady] = useState(false);
   const [activePreviewIndex, setActivePreviewIndex] = useState<number | null>(
     null,
@@ -139,65 +137,14 @@ export function ProjectsSection({
 
   useEffect(() => {
     const section = sectionRef.current;
+    const rowsWrapper = rowsWrapperRef.current;
     const card = cardRef.current;
-    if (!section) return;
-    const rows = rowRefs.current.filter(
-      (row): row is HTMLAnchorElement => row !== null,
-    );
-    const titles = rows.map((row) => row.querySelector('h3')).filter(
-      (title): title is HTMLHeadingElement => title !== null,
-    );
+    if (!section || !rowsWrapper) return;
+
     const finePointer = window.matchMedia(
       '(hover: hover) and (pointer: fine)',
     ).matches;
     const reducedMotion = prefersReducedMotion();
-    let lastActiveIndex = -1;
-    let moveCardX: ((value: number) => void) | null = null;
-    let moveCardY: ((value: number) => void) | null = null;
-    let rowDocumentBounds: DOMRect[] = [];
-
-    const cacheRowBounds = () => {
-      rowDocumentBounds = rows.map((row) => {
-        const bounds = row.getBoundingClientRect();
-        return new DOMRect(
-          bounds.left + window.scrollX,
-          bounds.top + window.scrollY,
-          bounds.width,
-          bounds.height,
-        );
-      });
-    };
-    cacheRowBounds();
-
-    const updateActiveTitle = () => {
-      if (!finePointer || titles.length === 0) return;
-
-      const viewportCenter = window.scrollY + window.innerHeight / 2;
-      let activeIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-
-      rowDocumentBounds.forEach((bounds, index) => {
-        const distance = Math.abs(
-          bounds.top + bounds.height / 2 - viewportCenter,
-        );
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          activeIndex = index;
-        }
-      });
-
-      if (activeIndex === lastActiveIndex) return;
-      lastActiveIndex = activeIndex;
-
-      titles.forEach((title, index) => {
-        gsap.to(title, {
-          opacity: index === activeIndex ? 1 : 0.35,
-          duration: 0.4,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-      });
-    };
 
     const context = gsap.context(() => {
       const introHeading = section.querySelector<HTMLElement>(
@@ -217,121 +164,89 @@ export function ProjectsSection({
           },
         });
       }
-
-      if (!finePointer || rows.length === 0) return;
-
-      gsap.set(titles, { opacity: 0.35 });
-      updateActiveTitle();
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        onUpdate: updateActiveTitle,
-        onRefresh: updateActiveTitle,
-      });
-      ScrollTrigger.create({
-        trigger: rows[0],
-        start: 'top bottom',
-        endTrigger: rows[rows.length - 1],
-        end: 'bottom top',
-        onLeave: hideCard,
-        onLeaveBack: hideCard,
-      });
-      cacheRowBounds();
-      if (reducedMotion) return;
-
       if (card) {
         gsap.set(card, {
           xPercent: -50,
           yPercent: -50,
-          scale: 0.35,
+          scale: reducedMotion ? 1 : 0.35,
           opacity: 0,
         });
       }
-
     }, section);
 
-    if (card && finePointer && !reducedMotion) {
-      moveCardX = gsap.quickTo(card, 'x', {
-        duration: 0.5,
-        ease: 'power3.out',
-        force3D: true,
-      });
-      moveCardY = gsap.quickTo(card, 'y', {
-        duration: 0.5,
-        ease: 'power3.out',
-        force3D: true,
-      });
-    }
+    const moveCardX = card
+      ? gsap.quickTo(card, 'x', {
+          duration: reducedMotion ? 0 : 0.5,
+          ease: 'power3.out',
+          force3D: true,
+        })
+      : null;
+    const moveCardY = card
+      ? gsap.quickTo(card, 'y', {
+          duration: reducedMotion ? 0 : 0.5,
+          ease: 'power3.out',
+          force3D: true,
+        })
+      : null;
 
-    const handlePointer = (position: {
-      x: number;
-      y: number;
-      inside: boolean;
-    }) => {
-      const pointerX = position.x + window.scrollX;
-      const pointerY = position.y + window.scrollY;
-      const hoveredRowIndex = rowDocumentBounds.findIndex(
-        (bounds) =>
-          pointerX >= bounds.left &&
-          pointerX <= bounds.right &&
-          pointerY >= bounds.top &&
-          pointerY < bounds.bottom - 1,
-      );
-      const overRow =
-        pointerWithinRowsRef.current &&
-        position.inside &&
-        hoveredRowIndex !== -1;
+    const showCard = () => {
+      if (!card || menuOpen || transitioning) return;
+      section.classList.add('project-list-cursor-visible');
+      gsap.to(card, {
+        scale: 1,
+        opacity: 1,
+        duration: reducedMotion ? 0 : 0.6,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    };
 
-      if (
-        !overRow ||
-        menuOpen ||
-        transitioning ||
-        reducedMotion ||
-        !finePointer ||
-        !card
-      ) {
+    const hover = createScrollAwareHover(rowsWrapper, '.project-list-row', (index) => {
+      if (!finePointer || menuOpen || transitioning || index === null) {
         hideCard();
         return;
       }
-
-      changeActivePreview(hoveredRowIndex);
-      moveCardX?.(position.x);
-      moveCardY?.(position.y);
-      if (!section.classList.contains('project-list-cursor-visible')) {
-        section.classList.add('project-list-cursor-visible');
-        gsap.to(card, {
-          scale: 1,
-          opacity: 1,
-          duration: 0.6,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-    };
-    const unsubscribe = subscribe((position) => {
-      handlePointer(position);
+      changeActivePreview(index);
+      moveCardX?.(pointer.x);
+      moveCardY?.(pointer.y);
+      showCard();
     });
-    const refreshBounds = () => {
-      cacheRowBounds();
-      updateActiveTitle();
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      moveCardX?.(event.clientX);
+      moveCardY?.(event.clientY);
     };
-    window.addEventListener('resize', refreshBounds);
-    ScrollTrigger.addEventListener('refresh', refreshBounds);
+    const handleScrollPosition = () => {
+      if (!pointer.inside) return;
+      moveCardX?.(pointer.x);
+      moveCardY?.(pointer.y);
+    };
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('scroll', handleScrollPosition, { passive: true });
+    window.addEventListener('lenis-scroll', handleScrollPosition);
+
+    const sectionTrigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: hover.schedule,
+    });
+
     if (menuOpen || transitioning) hideCard();
 
     return () => {
-      unsubscribe();
-      pointerWithinRowsRef.current = false;
+      hover.destroy();
+      sectionTrigger.kill();
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('scroll', handleScrollPosition);
+      window.removeEventListener('lenis-scroll', handleScrollPosition);
       changeActivePreview(null);
-      window.removeEventListener('resize', refreshBounds);
-      ScrollTrigger.removeEventListener('refresh', refreshBounds);
       section.classList.remove('project-list-cursor-visible');
       context.revert();
       if (card) gsap.killTweensOf(card);
     };
-  }, [menuOpen, transitioning, subscribe]);
+  }, [menuOpen, transitioning]);
 
   const animateAllProjectsLabel = (hovered: boolean) => {
     const label = allProjectsLabelRef.current;
@@ -370,15 +285,6 @@ export function ProjectsSection({
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div
           ref={rowsWrapperRef}
-          onPointerEnter={(event) => {
-            if (event.pointerType === 'mouse') {
-              pointerWithinRowsRef.current = true;
-            }
-          }}
-          onPointerLeave={() => {
-            pointerWithinRowsRef.current = false;
-            hideCard();
-          }}
         >
           {cvData.projects.map((project, index) => {
             const number = String(index + 1).padStart(2, '0');

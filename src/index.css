@@ -224,9 +224,12 @@ html.is-loading .hero-line {
     visibility 250ms ease;
 }
 
-.skill-row:hover .skill-preview-card,
-.skill-row:focus-visible .skill-preview-card,
 .skill-preview-card.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.skill-row:focus-visible .skill-preview-card {
   opacity: 1;
   visibility: visible;
 }
@@ -529,12 +532,12 @@ html.is-loading .hero-line {
   font-size: clamp(2.5rem, 12vw, 4rem);
 }
 
-.project-list-row:hover h3,
+.project-list-row.is-active h3,
 .project-list-row:focus-visible h3 {
   color: var(--charcoal);
 }
 
-.project-list-row:hover .project-list-number,
+.project-list-row.is-active .project-list-number,
 .project-list-row:focus-visible .project-list-number {
   -webkit-text-stroke-color: var(--coral);
 }

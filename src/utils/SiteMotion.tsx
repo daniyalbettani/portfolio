@@ -29,12 +29,16 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
     lenisRef.current = lenis;
     if (scrollPaused.current) lenis.stop();
     const runLenisFrame = (time: number) => lenis.raf(time * 1000);
-    lenis.on('scroll', ScrollTrigger.update);
+    const handleLenisScroll = () => {
+      ScrollTrigger.update();
+      window.dispatchEvent(new Event('lenis-scroll'));
+    };
+    lenis.on('scroll', handleLenisScroll);
     gsap.ticker.add(runLenisFrame);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      lenis.off('scroll', ScrollTrigger.update);
+      lenis.off('scroll', handleLenisScroll);
       gsap.ticker.remove(runLenisFrame);
       lenis.destroy();
       lenisRef.current = null;
