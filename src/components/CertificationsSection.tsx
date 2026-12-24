@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BadgeCheck, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { cvData } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
 import { SectionHeading } from './SectionHeading';
@@ -34,61 +34,33 @@ export function CertificationsSection() {
     return () => ctx.revert();
   }, []);
 
-  function scrollTrack(direction: 'left' | 'right') {
-    const el = trackRef.current;
-    if (!el) return;
-    const distance = Math.min(420, el.clientWidth * 0.8);
-    el.scrollBy({
-      left: direction === 'right' ? distance : -distance,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
-  }
-
   return (
     <section
-      id="certifications"
+      id="recognition"
       data-theme="light"
       ref={sectionRef}
       className="theme-full-bleed-section mx-auto max-w-[1400px] bg-bg px-6 py-[clamp(88px,12vw,160px)] text-text"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading
-          label="06 / Certifications & Training"
-          title="Certifications & Training"
-        />
+      <SectionHeading
+        label="05 / RECOGNITION"
+        title="Achievements & Certifications"
+      />
 
-        {/* Sideways scroll buttons */}
-        <div className="mb-8 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scrollTrack('left')}
-            aria-label="Scroll certifications left"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-surface p-2.5 text-muted transition-colors duration-[350ms] hover:border-accent hover:bg-accent hover:text-charcoal"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollTrack('right')}
-            aria-label="Scroll certifications right"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-surface p-2.5 text-muted transition-colors duration-[350ms] hover:border-accent hover:bg-accent hover:text-charcoal"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <article className="mb-6 rounded-3xl border border-border bg-surface p-7 sm:p-10">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Achievement</p>
+        <p className="mt-5 max-w-5xl text-[clamp(28px,4vw,40px)] leading-[1.05] font-medium">
+          {cvData.achievements[0]}
+        </p>
+      </article>
 
-      <div
-        ref={trackRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4"
-      >
+      <div ref={trackRef} className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {cvData.certifications.map((cert, index) => {
           const certNumber = String(index + 1).padStart(2, '0');
 
           return (
             <article
               key={cert.title}
-              className="cert-card theme-card-hover flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-3xl border border-border bg-surface p-6 sm:w-[440px] sm:p-7 lg:w-[520px]"
+              className="cert-card theme-card-hover flex flex-col justify-between rounded-3xl border border-border bg-surface p-6 sm:p-7"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">

@@ -151,10 +151,11 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
           return (
             <Link
               key={group.category}
+              id={`skill-${slug}`}
               to={`/skills/${slug}`}
               aria-label={`Explore ${group.category} skills`}
               onClick={(event) => onSkillNavigate(event, slug)}
-              className={`skill-row group relative grid min-h-[108px] grid-cols-[minmax(0,1fr)_44px] items-center gap-x-4 px-3 py-6 transition-[background-color,opacity] duration-300 sm:px-5 md:grid-cols-[minmax(220px,0.9fr)_minmax(0,1.8fr)_44px] md:gap-6 md:py-7 ${
+              className={`skill-row group relative px-3 py-6 transition-[background-color,opacity] duration-300 sm:px-5 md:py-7 ${
                 isActive ? 'bg-surface' : ''
               } ${dimRow ? 'opacity-50' : 'opacity-100'} cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent`}
             >
@@ -173,12 +174,12 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
                 </h3>
               </div>
 
-              <div className="skill-chip-column col-span-2 min-w-0 md:col-span-1">
-                <div className="skill-chips flex flex-wrap gap-2">
+              <div className="skill-chip-column min-w-0">
+                <div className="skill-chips flex flex-row flex-wrap gap-[10px]">
                   {group.items.map((skill) => (
                     <span
                       key={skill}
-                      className="skill-pill rounded-full border border-border bg-surface px-[18px] py-[10px] font-sans text-[15px] font-medium text-text transition-colors hover:border-accent hover:bg-accent hover:text-charcoal"
+                      className="skill-chip skill-pill rounded-full border border-border bg-surface px-[18px] py-[10px] font-sans text-[15px] font-medium text-text transition-colors hover:border-accent hover:bg-accent hover:text-charcoal"
                     >
                       {skill}
                     </span>
@@ -188,7 +189,7 @@ export function SkillsSection({ onSkillNavigate }: SkillsSectionProps) {
 
               <span
                 aria-hidden="true"
-                className="row-arrow col-start-2 row-start-1 flex h-10 w-10 items-center justify-center rounded-full border border-border text-text transition-[background-color,color,transform] duration-300 ease-out group-hover:translate-x-1 group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:bg-accent group-hover:text-charcoal md:col-start-3"
+                className="row-arrow flex h-10 w-10 items-center justify-center rounded-full border border-border text-text transition-[background-color,color,transform] duration-300 ease-out group-hover:translate-x-1 group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:bg-accent group-hover:text-charcoal"
               >
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-500 ease-out group-hover:rotate-45" />
               </span>

@@ -12,7 +12,10 @@ export type PointerSubscriber = (position: PointerPosition) => void;
 export interface SiteMotionValue {
   pointer: RefObject<PointerPosition>;
   subscribe: (subscriber: PointerSubscriber) => () => void;
-  scrollTo: (target: HTMLElement | string | number) => void;
+  scrollTo: (
+    target: HTMLElement | string | number,
+    options?: { immediate?: boolean; offset?: number },
+  ) => void;
   pauseScroll: (paused: boolean) => void;
 }
 

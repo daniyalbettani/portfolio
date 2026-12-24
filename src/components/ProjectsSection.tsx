@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cvData } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
 import { useMagnetic } from '../utils/useMagnetic';
 import { createScrollAwareHover, pointer } from '../lib/scrollAwareHover';
+import { saveHomeScrollPosition } from '../utils/homeScroll';
+import { useTransitionNavigate } from '../utils/TransitionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,16 +17,12 @@ interface ProjectsSectionProps {
     event: MouseEvent<HTMLAnchorElement>,
     slug: string,
   ) => void;
-  onAllProjectsNavigate: (
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => void;
   menuOpen: boolean;
   transitioning: boolean;
 }
 
 export function ProjectsSection({
   onProjectNavigate,
-  onAllProjectsNavigate,
   menuOpen,
   transitioning,
 }: ProjectsSectionProps) {
@@ -32,6 +31,9 @@ export function ProjectsSection({
   const rowsWrapperRef = useRef<HTMLDivElement>(null);
   const allProjectsRef = useRef<HTMLAnchorElement>(null);
   const allProjectsLabelRef = useRef<HTMLSpanElement>(null);
+  const moveCardXRef = useRef<((value: number) => void) | null>(null);
+  const moveCardYRef = useRef<((value: number) => void) | null>(null);
+  const resetCardTweensRef = useRef<(() => void) | null>(null);
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const previewImageRefs = useRef<(HTMLImageElement | null)[]>([]);
   const activePreviewIndexRef = useRef<number | null>(null);
@@ -39,6 +41,8 @@ export function ProjectsSection({
   const [activePreviewIndex, setActivePreviewIndex] = useState<number | null>(
     null,
   );
+  const location = useLocation();
+  const transitions = useTransitionNavigate();
 
   useMagnetic(allProjectsRef);
 
@@ -127,12 +131,13 @@ export function ProjectsSection({
     section?.classList.remove('project-list-cursor-visible');
     const card = cardRef.current;
     if (!card || !wasVisible) return;
-    gsap.killTweensOf(card);
+    gsap.killTweensOf(card, 'opacity,scale');
     gsap.set(card, {
       scale: 0.8,
       opacity: 0,
       pointerEvents: 'none',
     });
+    resetCardTweensRef.current?.();
   }
 
   useEffect(() => {
@@ -166,31 +171,40 @@ export function ProjectsSection({
       }
       if (card) {
         gsap.set(card, {
-          xPercent: -50,
-          yPercent: -50,
           scale: reducedMotion ? 1 : 0.35,
           opacity: 0,
         });
       }
     }, section);
 
-    const moveCardX = card
-      ? gsap.quickTo(card, 'x', {
-          duration: reducedMotion ? 0 : 0.5,
-          ease: 'power3.out',
-          force3D: true,
-        })
-      : null;
-    const moveCardY = card
-      ? gsap.quickTo(card, 'y', {
-          duration: reducedMotion ? 0 : 0.5,
-          ease: 'power3.out',
-          force3D: true,
-        })
-      : null;
+    const resetCardTweens = () => {
+      if (!card) return;
+      moveCardXRef.current = gsap.quickTo(card, 'x', {
+        duration: reducedMotion ? 0 : 0.5,
+        ease: 'power3.out',
+        force3D: true,
+      });
+      moveCardYRef.current = gsap.quickTo(card, 'y', {
+        duration: reducedMotion ? 0 : 0.5,
+        ease: 'power3.out',
+        force3D: true,
+      });
+    };
+    resetCardTweens();
+    resetCardTweensRef.current = resetCardTweens;
 
     const showCard = () => {
       if (!card || menuOpen || transitioning) return;
+      const wasHidden = !section.classList.contains(
+        'project-list-cursor-visible',
+      );
+      if (wasHidden) {
+        gsap.set(card, {
+          x: pointer.x - card.offsetWidth / 2,
+          y: pointer.y - card.offsetHeight / 2,
+        });
+        resetCardTweens();
+      }
       section.classList.add('project-list-cursor-visible');
       gsap.to(card, {
         scale: 1,
@@ -201,28 +215,69 @@ export function ProjectsSection({
       });
     };
 
-    const hover = createScrollAwareHover(rowsWrapper, '.project-list-row', (index) => {
-      if (!finePointer || menuOpen || transitioning || index === null) {
-        hideCard();
+    let activeIndex: number | null = null;
+    let frame = 0;
+    const followPointer = () => {
+      frame = window.requestAnimationFrame(followPointer);
+      if (
+        !pointer.inside ||
+        menuOpen ||
+        transitioning ||
+        activeIndex === null ||
+        !section.getClientRects().length
+      ) {
+        if (section.classList.contains('project-list-cursor-visible')) hideCard();
         return;
       }
-      changeActivePreview(index);
-      moveCardX?.(pointer.x);
-      moveCardY?.(pointer.y);
-      showCard();
-    });
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
-      moveCardX?.(event.clientX);
-      moveCardY?.(event.clientY);
+      const sectionRect = section.getBoundingClientRect();
+      if (sectionRect.bottom <= 0 || sectionRect.top >= window.innerHeight) {
+        if (section.classList.contains('project-list-cursor-visible')) hideCard();
+        return;
+      }
+      const elementAtPointer = document.elementFromPoint(pointer.x, pointer.y);
+      if (
+        elementAtPointer?.closest('.menu-pill, .action-pill-projects')
+      ) {
+        if (section.classList.contains('project-list-cursor-visible')) hideCard();
+        return;
+      }
+      const row = rowsWrapper.querySelectorAll<HTMLElement>('.project-list-row')[activeIndex];
+      if (!row) return;
+      const rowRect = row.getBoundingClientRect();
+      if (
+        pointer.y < rowRect.top ||
+        pointer.y >= rowRect.bottom ||
+        pointer.x < rowRect.left ||
+        pointer.x >= rowRect.right
+      ) {
+        if (section.classList.contains('project-list-cursor-visible')) hideCard();
+        return;
+      }
+      moveCardXRef.current?.(pointer.x - (card?.offsetWidth ?? 0) / 2);
+      moveCardYRef.current?.(pointer.y - (card?.offsetHeight ?? 0) / 2);
     };
+    const hoverWithTracking = createScrollAwareHover(
+      rowsWrapper,
+      '.project-list-row',
+      (index) => {
+        activeIndex = index;
+        if (!finePointer || menuOpen || transitioning || index === null) {
+          hideCard();
+          return;
+        }
+        changeActivePreview(index);
+        moveCardXRef.current?.(pointer.x - (card?.offsetWidth ?? 0) / 2);
+        moveCardYRef.current?.(pointer.y - (card?.offsetHeight ?? 0) / 2);
+        showCard();
+      },
+    );
+    frame = window.requestAnimationFrame(followPointer);
+
     const handleScrollPosition = () => {
       if (!pointer.inside) return;
-      moveCardX?.(pointer.x);
-      moveCardY?.(pointer.y);
+      moveCardXRef.current?.(pointer.x - (card?.offsetWidth ?? 0) / 2);
+      moveCardYRef.current?.(pointer.y - (card?.offsetHeight ?? 0) / 2);
     };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('scroll', handleScrollPosition, { passive: true });
     window.addEventListener('lenis-scroll', handleScrollPosition);
 
@@ -230,21 +285,23 @@ export function ProjectsSection({
       trigger: section,
       start: 'top bottom',
       end: 'bottom top',
-      onUpdate: hover.schedule,
+      onUpdate: hoverWithTracking.schedule,
     });
 
     if (menuOpen || transitioning) hideCard();
 
     return () => {
-      hover.destroy();
+      window.cancelAnimationFrame(frame);
+      hoverWithTracking.destroy();
       sectionTrigger.kill();
-      window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScrollPosition);
       window.removeEventListener('lenis-scroll', handleScrollPosition);
       changeActivePreview(null);
       section.classList.remove('project-list-cursor-visible');
       context.revert();
-      if (card) gsap.killTweensOf(card);
+      if (card) gsap.killTweensOf(card, 'opacity,scale');
+      resetCardTweens();
+      resetCardTweensRef.current = null;
     };
   }, [menuOpen, transitioning]);
 
@@ -293,6 +350,7 @@ export function ProjectsSection({
             return (
               <a
                 key={project.slug}
+                id={`project-${project.slug}`}
                 ref={(element) => {
                   rowRefs.current[index] = element;
                 }}
@@ -331,7 +389,7 @@ export function ProjectsSection({
                   height={project.cardImage.height}
                   loading="lazy"
                   decoding="async"
-                  className="order-3 mt-4 aspect-[3/4] w-full rounded-3xl object-cover md:hidden"
+                  className="order-3 mt-4 aspect-[3/4] w-full rounded-3xl object-cover object-top md:hidden"
                 />
                 <span
                   aria-hidden="true"
@@ -343,12 +401,16 @@ export function ProjectsSection({
         </div>
 
         <div className="flex justify-center pt-10 sm:pt-14">
-          <a
+          <Link
             ref={allProjectsRef}
-            href="/#projects"
+            to="/projects"
             aria-label="View all projects in the portfolio"
-            onClick={onAllProjectsNavigate}
             data-theme="light"
+            onClick={(event) => {
+              event.preventDefault();
+              saveHomeScrollPosition(location.key, window.scrollY, 'projects');
+              transitions.navigate('/projects', 'All projects');
+            }}
             onPointerEnter={(event) => {
               if (event.pointerType === 'mouse') {
                 hideCard();
@@ -362,7 +424,7 @@ export function ProjectsSection({
             }}
             onFocus={() => animateAllProjectsLabel(true)}
             onBlur={() => animateAllProjectsLabel(false)}
-            className="action-pill action-pill-projects relative z-[70]"
+            className="action-pill action-pill-projects relative z-[9600]"
           >
             <span className="action-pill-label-window" aria-hidden="true">
               <span
@@ -391,7 +453,7 @@ export function ProjectsSection({
                 />
               </svg>
             </span>
-          </a>
+          </Link>
         </div>
       </div>
 

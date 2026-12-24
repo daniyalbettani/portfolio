@@ -12,6 +12,7 @@ import { cvData } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
 import { useMagnetic } from '../utils/useMagnetic';
 import { useSiteMotion } from '../utils/useSiteMotion';
+import { useTransitionNavigate } from '../utils/TransitionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,6 +44,7 @@ export function Navbar({
   const location = useLocation();
   const navigate = useNavigate();
   const { pauseScroll, scrollTo, subscribe } = useSiteMotion();
+  const transitions = useTransitionNavigate();
 
   useMagnetic(menuButtonRef, !isOpen);
 
@@ -422,6 +424,16 @@ export function Navbar({
         const targetId = pendingSectionRef.current;
         pendingSectionRef.current = null;
         if (targetId) {
+          if (targetId === 'all-projects') {
+            transitions.navigate('/projects', 'All projects');
+            onMenuOpenChange(false);
+            return;
+          }
+          if (location.pathname !== '/') {
+            transitions.navigate(targetId === 'home' ? '/' : `/#${targetId}`, cvData.opening.menuItems.find((item) => item.id === targetId)?.label);
+            onMenuOpenChange(false);
+            return;
+          }
           const target = document.getElementById(targetId);
           if (target) {
             scrollTo(target);
@@ -637,17 +649,17 @@ export function Navbar({
           if (desiredOpenRef.current) closeMenu();
           else openMenu();
         }}
-        className={`menu-pill action-pill pointer-events-auto fixed top-7 right-7 z-[220] ${
+        className={`menu-pill action-pill pointer-events-auto fixed top-7 right-7 z-[9600] ${
           isOpen ? 'is-open' : ''
         }`}
       >
-        <span className="action-pill-label-window" aria-hidden="true">
-          <span ref={menuLabelTrackRef} className="action-pill-label-track">
+        <span className="action-pill-label-window pointer-events-none" aria-hidden="true">
+          <span ref={menuLabelTrackRef} className="action-pill-label-track pointer-events-none">
             <span>{isOpen ? 'Close' : cvData.opening.menuLabel}</span>
             <span>{isOpen ? 'Close' : cvData.opening.menuLabel}</span>
           </span>
         </span>
-        <span className="action-pill-icon" aria-hidden="true">
+        <span className="action-pill-icon pointer-events-none" aria-hidden="true">
           <span className="menu-icon-mark" />
         </span>
       </button>

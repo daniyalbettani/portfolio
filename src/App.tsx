@@ -13,9 +13,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
-  useNavigationType,
 } from 'react-router-dom';
-import { AchievementsSection } from './components/AchievementsSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { Footer } from './components/Footer';
 import { JourneySection } from './components/JourneySection';
@@ -28,13 +26,15 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { SkillPage } from './components/SkillPage';
 import { SiteCursor } from './components/SiteCursor';
 import { SkillsSection } from './components/SkillsSection';
+import { AllProjects } from './pages/AllProjects';
 import {
   homeScrollStorageKey,
-  readHomeScrollPosition,
   saveHomeScrollPosition,
 } from './utils/homeScroll';
 import { prefersReducedMotion } from './utils/motion';
 import { useSiteMotion } from './utils/useSiteMotion';
+import { useTransitionNavigate } from './utils/TransitionProvider';
+import { saveOrigin } from './utils/origin';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -98,11 +98,12 @@ export function App() {
 
     event.preventDefault();
     saveHomeScrollPosition(location.key, window.scrollY, 'projects');
+    saveOrigin({ page: 'home', section: 'projects', slug, scrollY: window.scrollY });
 
     const overlay = transitionOverlayRef.current;
     if (!overlay || prefersReducedMotion()) {
       navigate(`/projects/${slug}`, {
-        state: { [projectTransitionKey]: false },
+        state: { [projectTransitionKey]: false, from: 'home', slug },
       });
       return;
     }
@@ -116,7 +117,7 @@ export function App() {
       ease: 'power1.out',
       onComplete: () => {
         navigate(`/projects/${slug}`, {
-          state: { [projectTransitionKey]: true },
+          state: { [projectTransitionKey]: true, from: 'home', slug },
         });
       },
     });
@@ -138,10 +139,11 @@ export function App() {
 
     event.preventDefault();
     saveHomeScrollPosition(location.key, window.scrollY, 'skills');
+    saveOrigin({ page: 'home', section: 'skills', slug, scrollY: window.scrollY });
     const overlay = transitionOverlayRef.current;
     if (!overlay || prefersReducedMotion()) {
       navigate(`/skills/${slug}`, {
-        state: { [projectTransitionKey]: false },
+        state: { [projectTransitionKey]: false, from: 'home', slug },
       });
       return;
     }
@@ -155,27 +157,10 @@ export function App() {
       ease: 'power1.out',
       onComplete: () => {
         navigate(`/skills/${slug}`, {
-          state: { [projectTransitionKey]: true },
+          state: { [projectTransitionKey]: true, from: 'home', slug },
         });
       },
     });
-  };
-
-  const handleAllProjectsNavigate = (
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    navigate('/', { state: { scrollToSection: 'projects' } });
   };
 
   const handleTransitionComplete = useCallback(() => {
@@ -225,8 +210,15 @@ export function App() {
 
   return (
     <div className="min-h-screen overflow-x-clip">
+      <a
+        href="#main-content"
+        className="fixed left-4 top-4 z-[9800] -translate-y-24 rounded-full bg-[var(--coral)] px-4 py-3 text-sm font-medium text-[var(--charcoal)] focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <div
         className="app-page-wrapper min-h-screen overflow-x-clip bg-bg text-text"
+        id="main-content"
       >
         <Navbar
           overlayRef={transitionOverlayRef}
@@ -239,7 +231,6 @@ export function App() {
               <HomePage
                 onProjectNavigate={handleProjectNavigate}
                 onSkillNavigate={handleSkillNavigate}
-                onAllProjectsNavigate={handleAllProjectsNavigate}
                 onTalkNavigate={handleTalkNavigate}
                 onEntranceComplete={handleHeroEntranceComplete}
                 overlayRef={transitionOverlayRef}
@@ -247,8 +238,13 @@ export function App() {
                 menuOpen={menuOpen}
                 transitioning={transitioning}
                 pointerEffectsEnabled={heroEntranceComplete}
+                loaderVisible={loaderVisible}
               />
             }
+          />
+          <Route
+            path="/projects"
+            element={<AllProjects />}
           />
           <Route
             path="/projects/:slug"
@@ -288,9 +284,6 @@ interface HomePageProps {
     event: MouseEvent<HTMLAnchorElement>,
     slug: string,
   ) => void;
-  onAllProjectsNavigate: (
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => void;
   onSkillNavigate: (
     event: MouseEvent<HTMLAnchorElement>,
     slug: string,
@@ -305,12 +298,12 @@ interface HomePageProps {
   menuOpen: boolean;
   transitioning: boolean;
   pointerEffectsEnabled: boolean;
+  loaderVisible: boolean;
 }
 
 function HomePage({
   onProjectNavigate,
   onSkillNavigate,
-  onAllProjectsNavigate,
   onTalkNavigate,
   onEntranceComplete,
   overlayRef,
@@ -318,11 +311,11 @@ function HomePage({
   menuOpen,
   transitioning,
   pointerEffectsEnabled,
+  loaderVisible,
 }: HomePageProps) {
   const homeRef = useRef<HTMLDivElement>(null);
   const cleanupFrameRef = useRef<number | null>(null);
   const location = useLocation();
-  const navigationType = useNavigationType();
   const { scrollTo } = useSiteMotion();
 
   useEffect(() => {
@@ -335,8 +328,47 @@ function HomePage({
           scrollToSection?: string;
           scrollToY?: number;
           transitionFromSkill?: boolean;
+          homeTargetId?: string;
+          homeScrollFallback?: number;
         }
       | null;
+    if (state?.homeTargetId) {
+      if (loaderVisible) return;
+      let cancelled = false;
+      let retry = 0;
+      const scrollToTarget = () => {
+        if (cancelled) return;
+        ScrollTrigger.refresh();
+        const target = document.getElementById(state.homeTargetId!);
+        if (target) {
+          scrollTo(target, { immediate: true, offset: -80 });
+          ScrollTrigger.update();
+          if (retry === 0) {
+            retry = 1;
+            window.setTimeout(scrollToTarget, 300);
+          }
+          return;
+        }
+        if (Number.isFinite(state.homeScrollFallback)) {
+          scrollTo(state.homeScrollFallback!, { immediate: true });
+        }
+      };
+      document.fonts?.ready.then(scrollToTarget);
+      void Promise.all(
+        Array.from(document.images)
+          .filter((image) => !image.complete)
+          .map(
+            (image) =>
+              new Promise<void>((resolve) => {
+                image.addEventListener('load', () => resolve(), { once: true });
+                image.addEventListener('error', () => resolve(), { once: true });
+              }),
+          ),
+      ).then(scrollToTarget);
+      return () => {
+        cancelled = true;
+      };
+    }
     if (state?.scrollToY !== undefined && Number.isFinite(state.scrollToY)) {
       scrollTo(state.scrollToY);
       sessionStorage.removeItem(homeScrollStorageKey);
@@ -345,12 +377,9 @@ function HomePage({
       if (target) {
         scrollTo(target);
       }
-    } else if (navigationType === 'POP') {
-      const savedPosition = readHomeScrollPosition();
-      if (savedPosition?.locationKey === location.key) {
-        scrollTo(savedPosition.scrollY);
-        sessionStorage.removeItem(homeScrollStorageKey);
-      }
+    } else if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) scrollTo(target);
     }
 
     const frameId = window.requestAnimationFrame(() => {
@@ -379,7 +408,7 @@ function HomePage({
   }, [
     location.key,
     location.state,
-    navigationType,
+    loaderVisible,
     onTransitionComplete,
     overlayRef,
     scrollTo,
@@ -429,13 +458,11 @@ function HomePage({
         <ProfileStory />
         <ProjectsSection
           onProjectNavigate={onProjectNavigate}
-          onAllProjectsNavigate={onAllProjectsNavigate}
           menuOpen={menuOpen}
           transitioning={transitioning}
         />
         <SkillsSection onSkillNavigate={onSkillNavigate} />
         <JourneySection />
-        <AchievementsSection />
         <CertificationsSection />
       </main>
       <Footer />
@@ -445,18 +472,26 @@ function HomePage({
 }
 
 function NotFoundPage() {
+  const transitions = useTransitionNavigate();
   useEffect(() => {
     document.title = 'Page not found | Daniyal Aziz';
   }, []);
 
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 px-5 text-center">
-      <h1 className="text-4xl font-medium">Page not found</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[var(--cream)] px-5 text-center text-[var(--charcoal)]">
+      <h1 className="text-[clamp(96px,22vw,280px)] leading-none text-transparent [-webkit-text-stroke:2px_var(--charcoal)]">
+        404
+      </h1>
+      <p className="text-xl">This page does not exist.</p>
       <a
         href="/"
-        className="inline-flex min-h-11 items-center justify-center rounded-full bg-cream px-6 text-sm font-medium text-charcoal hover:opacity-80"
+        onClick={(event) => {
+          event.preventDefault();
+          transitions.navigate('/', 'Home');
+        }}
+        className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--coral)] px-6 text-sm font-medium text-[var(--charcoal)]"
       >
-        Back home
+        Back to home
       </a>
     </main>
   );

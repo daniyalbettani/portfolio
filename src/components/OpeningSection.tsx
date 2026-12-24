@@ -200,7 +200,7 @@ export function OpeningSection({
         onFocus={() => animateTalkLabel(true)}
         onBlur={() => animateTalkLabel(false)}
         data-theme="light"
-        className="lets-talk action-pill action-pill-talk absolute bottom-6 left-6 md:left-14"
+        className="lets-talk action-pill action-pill-talk absolute bottom-6 left-6 z-[9600] md:left-14"
       >
         <span className="action-pill-label-window" aria-hidden="true">
           <span ref={talkLabelTrackRef} className="action-pill-label-track">

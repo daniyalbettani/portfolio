@@ -14,6 +14,8 @@ import { getHomeReturnState } from '../utils/homeScroll';
 import { prefersReducedMotion } from '../utils/motion';
 import { useMagnetic } from '../utils/useMagnetic';
 import { useSiteMotion } from '../utils/useSiteMotion';
+import { Footer } from './Footer';
+import { BackPill } from './BackPill';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -153,7 +155,7 @@ const skillPages: SkillPageContent[] = [
       'Data modeling, API inspection, and collaborative delivery practices that support the entire build lifecycle.',
     visual: '/bec08bff-94e9-4364-ac29-226c9a7bdcfc.webp',
     visualAlt:
-      'Database and tools architecture showing MongoDB modeling, indexing, version control, and CI/CD',
+      'Database and tools architecture showing MongoDB modeling, indexing, version control, and delivery',
     stats: [
       { label: 'Data layer', value: 'MongoDB · Mongoose' },
       { label: 'Workflow tools', value: 'Git · GitHub · Postman' },
@@ -429,7 +431,7 @@ function FrameworkSystemsPanel() {
 }
 
 function DataWorkflowPanel() {
-  const stages = ['Commit', 'Review', 'CI checks', 'Deploy'];
+  const stages = ['Commit', 'Review', 'API testing', 'Delivery'];
   return (
     <section className="grid gap-4 md:grid-cols-2">
       <div className="skill-detail-module rounded-3xl border border-border bg-surface p-5 sm:p-7">
@@ -688,7 +690,10 @@ export function SkillPage({
     event.preventDefault();
     const overlay = overlayRef.current;
     if (!overlay || prefersReducedMotion()) {
-      navigate(destination, { state });
+      navigate(destination, {
+        replace: destination.startsWith('/skills/'),
+        state,
+      });
       return;
     }
 
@@ -698,41 +703,25 @@ export function SkillPage({
       opacity: 1,
       duration: 0.35,
       ease: 'power2.out',
-      onComplete: () => navigate(destination, { state }),
+      onComplete: () =>
+        navigate(destination, {
+          replace: destination.startsWith('/skills/'),
+          state,
+        }),
     });
   };
 
   if (!detail || !category || !nextPage) return <SkillNotFound />;
 
   return (
+    <>
     <main
       ref={rootRef}
       data-theme="light"
       className="skill-detail-page min-h-screen overflow-x-clip bg-bg text-text"
     >
-      <div className="mx-auto max-w-[1440px] px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-28 lg:px-12">
-        <header className="relative z-10 -mx-5 flex items-center justify-between border-b border-border bg-bg/90 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-          <Link
-            ref={backRef}
-            to="/"
-            state={backToSkillsState()}
-            onClick={(event) =>
-              transitionTo(event, '/', {
-                ...getHomeReturnState('skills'),
-                scrollToSection: 'skills',
-                transitionFromSkill: true,
-              })
-            }
-            className="group inline-flex min-h-10 items-center gap-2 font-sans text-sm uppercase tracking-[0.15em] text-muted transition-colors hover:text-text"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            Back to overview
-          </Link>
-          <p className="hidden font-sans text-sm uppercase tracking-[0.14em] text-muted sm:block">
-            Daniyal Aziz <span className="px-2">/</span> Skills
-          </p>
-        </header>
-
+      <BackPill theme="light" />
+      <div className="mx-auto max-w-[1440px] px-5 pt-32 pb-20 sm:px-8 sm:pt-40 sm:pb-28 lg:px-12">
         <div className="pt-8 sm:pt-12">
           <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
             <Link
@@ -747,10 +736,10 @@ export function SkillPage({
                 })
               }
             >
-              03 / Skills
+              03 / SKILLS
             </Link>
             <span className="px-2 text-muted">/</span>
-            {detail.category}
+            {detail.category.toUpperCase()}
           </p>
 
           <section className="pt-10 sm:pt-16 lg:pt-20">
@@ -793,7 +782,7 @@ export function SkillPage({
             <div className="relative aspect-[16/9] overflow-hidden">
               <img
                 alt={detail.visualAlt}
-                className="skill-page-parallax absolute -top-[5%] h-[110%] w-full object-cover"
+                className="skill-page-parallax h-full w-full object-cover"
                 decoding="async"
                 fetchPriority="high"
                 height="768"
@@ -821,8 +810,7 @@ export function SkillPage({
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-relaxed text-muted sm:text-base">
-                From first principles to production features, each part has a
-                clear role in the larger system.
+                From first principles to production features, each part has a clear role in the larger system.
               </p>
             </div>
 
@@ -847,7 +835,7 @@ export function SkillPage({
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {module.tags.map((tag) => (
                       <li
-                        className="rounded-full border border-border px-[18px] py-[10px] text-[15px] text-muted transition-colors hover:border-accent hover:bg-accent hover:text-charcoal"
+                        className="rounded-full border border-border px-[18px] py-[10px] text-[15px] text-muted"
                         key={tag}
                       >
                         {tag}
@@ -860,24 +848,16 @@ export function SkillPage({
           </section>
 
           {detail.slug === 'languages' && (
-            <div className="skill-deep-reveal mt-14 sm:mt-20">
-              <LanguageCodePanel />
-            </div>
+            <div className="skill-deep-reveal mt-14 sm:mt-20"><LanguageCodePanel /></div>
           )}
           {detail.slug === 'frameworks-libraries' && (
-            <div className="skill-deep-reveal mt-14 sm:mt-20">
-              <FrameworkSystemsPanel />
-            </div>
+            <div className="skill-deep-reveal mt-14 sm:mt-20"><FrameworkSystemsPanel /></div>
           )}
           {detail.slug === 'databases-tools' && (
-            <div className="skill-deep-reveal mt-14 sm:mt-20">
-              <DataWorkflowPanel />
-            </div>
+            <div className="skill-deep-reveal mt-14 sm:mt-20"><DataWorkflowPanel /></div>
           )}
           {detail.slug === 'cs-fundamentals' && (
-            <div className="skill-deep-reveal mt-14 sm:mt-20">
-              <ComplexityPanel />
-            </div>
+            <div className="skill-deep-reveal mt-14 sm:mt-20"><ComplexityPanel /></div>
           )}
 
           <nav aria-label="Skill category navigation" className="mt-20 sm:mt-28">
@@ -898,7 +878,7 @@ export function SkillPage({
                 </span>
                 <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
               </div>
-              <span className="max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.02em] [text-wrap:balance]">
+              <span className="skill-next-title relative max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] font-medium tracking-[-0.02em] [text-wrap:balance]">
                 {nextPage.title}
               </span>
               <span className="mt-5 inline-flex items-center gap-2 font-sans text-sm uppercase tracking-[0.14em] text-muted">
@@ -910,5 +890,7 @@ export function SkillPage({
         </div>
       </div>
     </main>
+    <Footer />
+    </>
   );
 }

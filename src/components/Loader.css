@@ -4,6 +4,7 @@
   z-index: 9999;
   overflow: hidden;
   color: var(--cream);
+  pointer-events: none;
 }
 
 .loader-bg {

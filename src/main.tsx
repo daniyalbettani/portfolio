@@ -10,6 +10,8 @@ import '@fontsource/inter-tight/800.css'
 import './index.css'
 import App from './App.tsx'
 import { SiteMotionProvider } from './utils/SiteMotion.tsx'
+import { NavigationHistoryProvider } from './utils/navigationHistory'
+import { TransitionProvider } from './utils/TransitionProvider'
 
 history.scrollRestoration = 'manual'
 const navigationEntry = performance.getEntriesByType('navigation')[0] as
@@ -17,22 +19,19 @@ const navigationEntry = performance.getEntriesByType('navigation')[0] as
   | undefined
 if (navigationEntry?.type === 'reload') {
   sessionStorage.removeItem('portfolio-home-scroll-position')
-  if (location.pathname !== '/') {
-    history.replaceState(null, '', '/')
-  } else if (location.hash) {
-    history.replaceState(null, '', location.pathname + location.search)
-  }
+  sessionStorage.removeItem('portfolio-navigation-history')
 }
 window.scrollTo(0, 0)
-if (navigationEntry?.type !== 'reload' && location.hash) {
-  history.replaceState(null, '', location.pathname + location.search)
-}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <SiteMotionProvider>
-        <App />
+        <TransitionProvider>
+          <NavigationHistoryProvider>
+            <App />
+          </NavigationHistoryProvider>
+        </TransitionProvider>
       </SiteMotionProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -142,6 +142,14 @@ export function createScrollAwareHover(
       rows.forEach((row) => row.classList.remove('is-active'));
       helperCount -= 1;
       removePointerListeners();
+      if (scheduledUpdates.size === 0) {
+        ticking = false;
+      }
+      if (helperCount === 0) {
+        pointer.inside = false;
+        scheduledUpdates.clear();
+        ticking = false;
+      }
     },
   };
 }

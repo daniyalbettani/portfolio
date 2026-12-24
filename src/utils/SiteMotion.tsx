@@ -97,13 +97,13 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
         subscribers.current.add(subscriber);
         return () => subscribers.current.delete(subscriber);
       },
-      scrollTo: (target) => {
+      scrollTo: (target, options) => {
         if (typeof target === 'number') {
           if (prefersReducedMotion() || !lenisRef.current) {
-            window.scrollTo({ top: target, behavior: 'instant' });
+            window.scrollTo({ top: target + (options?.offset ?? 0), behavior: 'instant' });
           } else {
             lenisRef.current.resize();
-            lenisRef.current.scrollTo(target, { immediate: true });
+            lenisRef.current.scrollTo(target + (options?.offset ?? 0), { immediate: options?.immediate ?? true });
           }
           return;
         }
@@ -115,12 +115,16 @@ export function SiteMotionProvider({ children }: PropsWithChildren) {
         if (!element) return;
         if (prefersReducedMotion() || !lenisRef.current) {
           element.scrollIntoView({
-            behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+            behavior: options?.immediate ? 'instant' : prefersReducedMotion() ? 'instant' : 'smooth',
           });
+          if (options?.offset) window.scrollBy({ top: options.offset, behavior: 'instant' });
           return;
         }
         lenisRef.current.resize();
-        lenisRef.current.scrollTo(element);
+        lenisRef.current.scrollTo(element, {
+          immediate: options?.immediate ?? false,
+          offset: options?.offset ?? 0,
+        });
       },
       pauseScroll: (paused) => {
         scrollPaused.current = paused;

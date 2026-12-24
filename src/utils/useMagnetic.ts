@@ -20,8 +20,8 @@ export function useMagnetic<T extends HTMLElement>(
   const { pointer, subscribe } = useSiteMotion();
   const {
     radius = 80,
-    strength = 0.075,
-    maxOffset = 6,
+    strength = 0.125,
+    maxOffset = 10,
     duration = 0.35,
   } = options;
 
@@ -111,11 +111,20 @@ export function useMagnetic<T extends HTMLElement>(
 
     const unsubscribe = subscribe(handlePointer);
 
+    const reset = () => {
+      moveX(0);
+      moveY(0);
+      scaleX(1);
+      scaleY(1);
+    };
+    element.addEventListener('pointerleave', reset);
+
     window.addEventListener('resize', refreshBounds);
     ScrollTrigger.addEventListener('refresh', refreshBounds);
 
     return () => {
       unsubscribe();
+      element.removeEventListener('pointerleave', reset);
       window.removeEventListener('resize', refreshBounds);
       ScrollTrigger.removeEventListener('refresh', refreshBounds);
       gsap.killTweensOf(element);

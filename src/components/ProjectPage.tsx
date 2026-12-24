@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import type { MouseEvent, RefObject } from 'react';
+import type { RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDownLeft, ArrowUpRight, MoveUpRight } from 'lucide-react';
+import { ArrowUpRight, MoveUpRight } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { cvData } from '../data/cv';
 import type { ProjectItem, ProjectImage } from '../data/cv';
 import { prefersReducedMotion } from '../utils/motion';
-import { getHomeReturnState } from '../utils/homeScroll';
-import { useSiteMotion } from '../utils/useSiteMotion';
 import { useMagnetic } from '../utils/useMagnetic';
+import { BackPill } from './BackPill';
+import { Footer } from './Footer';
+import { useTransitionNavigate } from '../utils/TransitionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,8 +45,6 @@ interface ProjectPresentation {
   features: ProjectFeature[];
   process: ProjectProcess[];
 }
-
-const backToProjectsState = () => getHomeReturnState('projects');
 
 function splitTitleIntoLines(title: string) {
   const words = title.split(/\s+/);
@@ -83,134 +82,27 @@ function hasExternalUrl(url?: string) {
 }
 
 function getProjectPresentation(project: ProjectItem): ProjectPresentation {
-  const isVoiceProject = project.slug === 'voice-restaurant-ordering';
-  const heroVisual: ProjectImage = isVoiceProject
-    ? {
-        src: '/voiceBite%20ai.webp',
-        alt: 'VoiceBite customer voice-ordering interface across desktop and mobile',
-        width: 1344,
-        height: 768,
-      }
-    : {
-        src: '/ai%20interview%20practice.webp',
-        alt: 'AI Interview Practice speech session with an interactive audio waveform',
-        width: 1344,
-        height: 768,
-      };
-  const secondVisual: ProjectImage = isVoiceProject
-    ? {
-        src: '/voiceBite%20admin.webp',
-        alt: 'VoiceBite live kitchen dispatch and restaurant admin dashboard',
-        width: 1344,
-        height: 768,
-      }
-    : {
-        src: '/ai%20interview%20analytics.webp',
-        alt: 'AI Interview Practice evaluation and performance analytics dashboard',
-        width: 1344,
-        height: 768,
-      };
-
-  if (isVoiceProject) {
-    return {
-      tag: 'AI-Powered Voice Application',
-      heroVisual,
-      secondVisual,
-      meta: [
-        { label: 'Role', value: 'Full Stack Developer' },
-        { label: 'Type', value: 'Voice Web Application' },
-        { label: 'Focus', value: 'Real-Time Speech Processing' },
-        { label: 'Period', value: '2024' },
-      ],
-      secondaryTitle: 'From customer voice to kitchen dispatch.',
-      secondaryDescription:
-        'A voice-first ordering experience for customers, paired with a live operations view that keeps the restaurant team close to every order.',
-      features: [
-        {
-          title: 'Real-Time Audio Streaming',
-          description:
-            'Socket.io carries bidirectional audio and session updates, with speech interaction designed for Roman Urdu and English.',
-        },
-        {
-          title: 'Automated Fulfillment',
-          description:
-            'Orders move from the conversation into a structured workflow with live kitchen status and customer order tracking.',
-        },
-        {
-          title: 'Technical Stack',
-          description:
-            'A focused set of tools supports the voice interface, API layer, realtime updates, and persistence.',
-          stack: true,
-        },
-      ],
-      process: [
-        {
-          title: 'Architecture',
-          description:
-            'A React client connects to Express REST endpoints and Socket.io sessions, with MongoDB and Mongoose managing structured order data.',
-        },
-        {
-          title: 'Implementation',
-          description:
-            'The experience combines speech-led ordering, menu and cart management, authentication, and a restaurant dashboard for order operations.',
-        },
-        {
-          title: 'Outcome',
-          description:
-            'Customers can place orders through voice interaction while the restaurant team follows the order lifecycle and kitchen status.',
-        },
-      ],
-    };
-  }
-
+  const heroVisual = project.gallery[0] ?? project.cardImage;
+  const secondVisual = project.gallery[1] ?? project.cardImage;
   return {
-    tag: 'Intelligent Speech Evaluation',
+    tag: project.listTitle,
     heroVisual,
     secondVisual,
     meta: [
-      { label: 'Role', value: 'Full Stack Developer' },
-      { label: 'Type', value: 'AI Interview Platform' },
-      { label: 'Focus', value: 'Speech & AI Evaluation' },
-      { label: 'Period', value: project.meta.year || '2026' },
+      { label: 'Role', value: project.meta.role },
+      { label: 'Type', value: project.meta.type },
+      { label: 'Focus', value: project.meta.focus },
     ],
-    secondaryTitle: 'A practice session with a clear next step.',
-    secondaryDescription:
-      'A guided interview flow pairs spoken or typed answers with structured scoring, focused feedback, and a reviewable performance summary.',
-    features: [
-      {
-        title: 'Interactive Speech Sessions',
-        description:
-          'Candidates can answer by speaking or typing, with questions read aloud and the session kept focused on the selected role and level.',
-      },
-      {
-        title: 'AI Evaluation & Analytics',
-        description:
-          'Each answer receives a score and concise feedback, followed by a total score and AI-generated summary.',
-      },
-      {
-        title: 'Technical Stack',
-        description:
-          'The platform combines a typed React experience, API services, AI generation, and interview history.',
-        stack: true,
-      },
-    ],
-    process: [
-      {
-        title: 'Architecture',
-        description:
-          'A React and TypeScript interface works with Node.js and Express services, Gemini-powered question generation, and MongoDB Atlas.',
-      },
-      {
-        title: 'Implementation',
-        description:
-          'Each interview contains five role-aware questions and supports spoken or typed answers, per-answer scoring, and short feedback.',
-      },
-      {
-        title: 'Outcome',
-        description:
-          'A completed session presents a score out of 50, an AI summary, and saved history so unfinished interviews can be continued.',
-      },
-    ],
+    secondaryTitle: project.fullTitle,
+    secondaryDescription: project.overview,
+    features: project.details.slice(0, 3).map((description) => ({
+      title: 'Project detail',
+      description,
+    })),
+    process: project.details.slice(0, 3).map((description, index) => ({
+      title: ['Architecture', 'Implementation', 'Details'][index] ?? 'Details',
+      description,
+    })),
   };
 }
 
@@ -221,18 +113,11 @@ export function ProjectPage({
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const { scrollTo } = useSiteMotion();
   const rootRef = useRef<HTMLElement>(null);
-  const projectNameRef = useRef<HTMLAnchorElement>(null);
+  const transitions = useTransitionNavigate();
   const liveDemoRef = useRef<HTMLAnchorElement>(null);
   const githubRef = useRef<HTMLAnchorElement>(null);
   const nextProjectRef = useRef<HTMLAnchorElement>(null);
-  useMagnetic(projectNameRef, true, {
-    radius: 120,
-    strength: 0.16,
-    maxOffset: 16,
-    duration: 0.55,
-  });
   useMagnetic(liveDemoRef, true, {
     radius: 100,
     strength: 0.1,
@@ -267,8 +152,6 @@ export function ProjectPage({
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!project || !root) return;
-
-    scrollTo(0);
 
     const context = gsap.context(() => {
       if (prefersReducedMotion()) return;
@@ -343,8 +226,9 @@ export function ProjectPage({
         .forEach((image) => {
           const frame = image.closest<HTMLElement>('.project-parallax-frame');
           if (!frame) return;
-          gsap.to(image, {
-            yPercent: -5,
+          gsap.fromTo(image,
+            { y: -15 },
+            { y: 15,
             ease: 'none',
             scrollTrigger: {
               trigger: frame,
@@ -361,7 +245,7 @@ export function ProjectPage({
     return () => {
       context.revert();
     };
-  }, [project, scrollTo]);
+  }, [project]);
 
   useLayoutEffect(() => {
     if (!project) return;
@@ -414,72 +298,15 @@ export function ProjectPage({
   const nextProject = getNextProject(project);
 
   const handleImageLoad = () => ScrollTrigger.refresh();
-  const handleNextProjectNavigate = (
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    const destination = `/projects/${nextProject.slug}`;
-    const overlay = overlayRef.current;
-
-    if (!overlay || prefersReducedMotion()) {
-      navigate(destination, {
-        state: { transitionFromProject: false },
-      });
-      return;
-    }
-
-    gsap.killTweensOf(overlay);
-    overlay.style.pointerEvents = 'auto';
-    gsap.to(overlay, {
-      opacity: 1,
-      duration: 0.35,
-      ease: 'power2.out',
-      onComplete: () => {
-        navigate(destination, {
-          state: { transitionFromProject: true },
-        });
-      },
-    });
-  };
-
   return (
+    <>
     <main
       ref={rootRef}
       data-theme="light"
       className="project-page min-h-screen overflow-x-clip bg-bg text-text"
     >
+      <BackPill theme="light" />
       <div className="mx-auto max-w-[1440px] px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-28 lg:px-12">
-        <header className="flex items-center justify-between border-b border-border py-6 sm:py-8">
-          <Link
-            ref={projectNameRef}
-            to="/"
-            replace
-            state={backToProjectsState()}
-            className="inline-flex min-h-11 items-center text-lg font-medium tracking-[-0.04em]"
-          >
-            Daniyal Aziz.
-          </Link>
-          <Link
-            to="/"
-            replace
-            state={backToProjectsState()}
-            className="inline-flex items-center gap-2 font-sans text-sm uppercase tracking-[0.16em] text-muted transition-colors hover:text-text"
-          >
-            <ArrowDownLeft className="h-4 w-4" />
-            Back to projects
-          </Link>
-        </header>
-
         <section className="project-hero pt-14 sm:pt-20 lg:pt-28">
           <p className="project-hero-tag inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 font-sans text-sm uppercase tracking-[0.16em] text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-charcoal" />
@@ -497,7 +324,7 @@ export function ProjectPage({
             ))}
           </h1>
 
-          <div className="mt-12 grid border-y border-border sm:mt-16 sm:grid-cols-2 md:grid-cols-4">
+          <div className="mt-12 grid border-y border-border sm:mt-16 sm:grid-cols-2 md:grid-cols-3">
             {presentation.meta.map((item, index) => (
               <div
                 className={`project-meta-item min-w-0 border-t border-border px-4 py-5 first:border-t-0 sm:px-5 sm:py-6 md:border-t-0 md:border-l md:first:border-l-0 md:first:pl-0 ${
@@ -543,7 +370,7 @@ export function ProjectPage({
           </div>
         </section>
 
-        <figure className="project-reveal project-reveal-image project-parallax-frame mt-14 overflow-hidden rounded-3xl border border-border bg-surface sm:mt-20">
+        <figure className="project-reveal project-reveal-image project-parallax-frame mt-14 overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_20px_50px_rgba(22,21,19,0.16)] sm:mt-20">
           <div className="relative aspect-[16/9] overflow-hidden">
             <img
               src={presentation.heroVisual.src}
@@ -554,13 +381,9 @@ export function ProjectPage({
               fetchPriority="high"
               decoding="async"
               onLoad={handleImageLoad}
-              className="project-parallax absolute -top-[5%] block h-[110%] w-full object-cover"
+              className="project-parallax absolute -top-[5%] block h-[110%] w-full object-cover object-top"
             />
           </div>
-          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 font-sans text-sm uppercase tracking-[0.14em] text-muted sm:px-6 sm:py-4">
-            <span>{project.listTitle}</span>
-            <span>Product interface · {presentation.meta[2].value}</span>
-          </figcaption>
         </figure>
 
         <section className="project-reveal mt-16 grid gap-8 sm:mt-24 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:items-end md:gap-16">
@@ -588,91 +411,23 @@ export function ProjectPage({
                 loading="lazy"
                 decoding="async"
                 onLoad={handleImageLoad}
-                className="project-parallax absolute -top-[5%] block h-[110%] w-full object-cover"
+                className="project-parallax absolute -top-[5%] block h-[110%] w-full object-cover object-top"
               />
-              {!project.slug.includes('voice-restaurant') && (
-                <div className="absolute right-4 bottom-4 left-4 flex flex-wrap gap-2">
-                  {['Score overview', 'Speech rhythm', 'AI feedback'].map(
-                    (highlight) => (
-                      <span
-                        key={highlight}
-                        className="rounded-full border border-border bg-bg px-[18px] py-[10px] font-sans text-[15px] uppercase tracking-[0.1em] text-text backdrop-blur-sm transition-[background-color,color,transform] duration-300 hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-charcoal"
-                      >
-                        {highlight}
-                      </span>
-                    ),
-                  )}
-                </div>
-              )}
             </div>
             <figcaption className="border-t border-border px-4 py-3 font-sans text-sm uppercase tracking-[0.14em] text-muted sm:px-5 sm:py-4">
-              {isVoiceProject(project)
-                ? 'Operations view · Kitchen dispatch'
-                : 'Evaluation view · Performance analytics'}
+                {project.slug === 'voice-restaurant-ordering'
+                  ? 'Admin dashboard'
+                  : 'Analytics dashboard'}
             </figcaption>
           </figure>
 
           <div className="md:py-6">
-            <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
-              Built for the full journey
-            </p>
             <h3 className="mt-4 text-2xl leading-tight tracking-[-0.02em] sm:text-3xl">
-              {isVoiceProject(project)
-                ? 'One clear handoff from conversation to fulfillment.'
-                : 'A session that turns practice into measurable progress.'}
+              {project.fullTitle}
             </h3>
             <p className="mt-5 max-w-lg leading-relaxed text-muted sm:text-lg">
-              {isVoiceProject(project)
-                ? 'The customer-facing ordering flow and the restaurant operations dashboard are designed as two views of the same live order lifecycle.'
-                : 'Question delivery, answer capture, scoring, and feedback come together in a single reviewable interview flow.'}
+              {project.overview}
             </p>
-          </div>
-        </section>
-
-        <section className="mt-20 border-t border-border pt-8 sm:mt-28 sm:pt-10">
-          <div className="project-reveal flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="font-sans text-sm uppercase tracking-[0.16em] text-muted">
-                01 / Capabilities
-              </p>
-              <h2 className="mt-3 text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
-                Made to feel effortless.
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-muted sm:text-base">
-              A considered interface, backed by practical engineering choices.
-            </p>
-          </div>
-
-          <div className="mt-8 grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
-            {presentation.features.map((feature, index) => (
-              <article
-                className="project-reveal min-h-[245px] border-b border-border py-6 sm:px-5 sm:py-7 lg:border-l lg:first:border-l-0 lg:first:pl-0"
-                key={feature.title}
-              >
-                <p className="font-sans text-sm tracking-[0.14em] text-muted">
-                  {String(index + 1).padStart(2, '0')}
-                </p>
-                <h3 className="mt-8 text-xl tracking-[-0.02em] sm:text-2xl">
-                  {feature.title}
-                </h3>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted sm:text-base">
-                  {feature.description}
-                </p>
-                {feature.stack && (
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {project.tech.map((item) => (
-                      <li
-                        className="rounded-full border border-border bg-surface px-[18px] py-[10px] text-[15px] text-muted transition-colors hover:border-accent hover:bg-accent hover:text-charcoal"
-                        key={item}
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            ))}
           </div>
         </section>
 
@@ -682,23 +437,23 @@ export function ProjectPage({
               02 / Process & Execution
             </p>
             <h2 className="mt-3 max-w-3xl text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
-              Thoughtful from architecture to outcome.
+              {project.fullTitle}
             </h2>
           </div>
 
           <div className="mt-8 grid gap-3 md:grid-cols-3">
             {presentation.process.map((item, index) => (
               <article
-                className="project-reveal min-h-[230px] rounded-3xl border border-border bg-surface p-5 transition-[border-color,transform] hover:-translate-y-1 hover:border-accent sm:p-7"
+                className="project-process-card project-reveal min-h-[230px] rounded-3xl p-5 sm:p-7"
                 key={item.title}
               >
-                <p className="font-sans text-sm uppercase tracking-[0.14em] text-muted">
+                <p className="project-process-card-step font-sans text-sm uppercase tracking-[0.14em]">
                   Step {String(index + 1).padStart(2, '0')}
                 </p>
                 <h3 className="mt-10 text-xl tracking-[-0.02em] sm:text-2xl">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                <p className="project-process-card-body mt-3 text-sm leading-relaxed sm:text-base">
                   {item.description}
                 </p>
               </article>
@@ -706,39 +461,50 @@ export function ProjectPage({
           </div>
         </section>
 
-        <nav
-          aria-label="Project navigation"
-          className="project-reveal mt-20 sm:mt-28"
-        >
+      </div>
+      <nav
+        aria-label="Project navigation"
+        className="project-reveal w-full"
+      >
           <Link
             ref={nextProjectRef}
             to={`/projects/${nextProject.slug}`}
-            onClick={handleNextProjectNavigate}
+            onClick={(event) => {
+              event.preventDefault();
+              transitions.navigate(`/projects/${nextProject.slug}`, nextProject.fullTitle, {
+                replace: true,
+              });
+            }}
             data-theme="dark"
-            className="group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl border border-[var(--line-on-dark)] bg-charcoal-2 p-6 text-cream transition-transform duration-500 hover:-translate-y-1 sm:min-h-[280px] sm:p-10 lg:p-14"
+            className="group flex min-h-[360px] w-full flex-col justify-between bg-charcoal px-9 pb-[120px] pt-[160px] text-cream sm:px-14"
           >
             <div className="flex items-center justify-between gap-4">
-              <span className="font-sans text-sm uppercase tracking-[0.17em] text-muted">
-                Next Project
+              <span className="font-sans text-sm uppercase tracking-[0.17em] text-cream/70">
+                NEXT PROJECT
               </span>
-              <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/50 transition-colors duration-300 group-hover:bg-coral">
+                <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45" />
+              </span>
             </div>
-            <span className="max-w-5xl text-[clamp(2rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.02em] [text-wrap:balance]">
-              {nextProject.fullTitle}
-            </span>
-            <span className="mt-5 font-sans text-sm uppercase tracking-[0.14em] text-muted">
-              Explore the case study
-            </span>
+            <div className="mt-16 flex items-end gap-5">
+              <span
+                aria-hidden="true"
+                className="pb-2 text-[clamp(48px,8vw,96px)] leading-none text-transparent [-webkit-text-stroke:1px_var(--cream)]"
+              >
+                {String((cvData.projects.findIndex((item) => item.slug === nextProject.slug) + 1)).padStart(2, '0')}
+              </span>
+              <span className="project-next-title relative z-0 max-w-5xl text-[clamp(48px,9vw,140px)] leading-[0.88] font-medium tracking-[-0.02em] [text-wrap:balance]">
+                {nextProject.fullTitle}
+              </span>
+            </div>
           </Link>
-        </nav>
-      </div>
+      </nav>
     </main>
+    <Footer />
+    </>
   );
 }
 
-function isVoiceProject(project: ProjectItem) {
-  return project.slug === 'voice-restaurant-ordering';
-}
 
 function getNextProject(project: ProjectItem) {
   const currentIndex = cvData.projects.findIndex(

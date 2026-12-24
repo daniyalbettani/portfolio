@@ -40,7 +40,7 @@ export function JourneySection() {
       id="journey"
       data-theme="light"
       ref={sectionRef}
-      className="theme-full-bleed-section mx-auto max-w-[1400px] bg-bg px-6 py-[clamp(88px,12vw,160px)] text-text"
+      className="theme-full-bleed-section mx-auto max-w-[1400px] bg-bg px-6 pt-[clamp(88px,12vw,160px)] pb-[clamp(72px,9vw,120px)] text-text"
     >
       <SectionHeading label="04 / Journey" title="Education Journey" />
 
@@ -51,7 +51,7 @@ export function JourneySection() {
           return (
             <div
               key={`${edu.degree}-${edu.period}`}
-              className="journey-step theme-card-hover group relative grid gap-6 rounded-3xl border border-border bg-surface p-6 sm:grid-cols-12 sm:items-center sm:p-8"
+              className="journey-step theme-card-hover group relative grid gap-5 rounded-3xl border border-border bg-surface p-5 sm:grid-cols-12 sm:items-center sm:p-6"
             >
               <div className="flex items-center justify-between sm:col-span-3 sm:block">
                 <span className="font-sans text-5xl font-bold tracking-tighter text-transparent [-webkit-text-stroke:1px_var(--coral)] sm:text-7xl">

@@ -573,7 +573,7 @@ export function ProfileStory() {
           };
 
           resizeCanvas();
-          root.addEventListener('pointermove', handlePointerMove);
+          root.addEventListener('pointermove', handlePointerMove, { passive: true });
           root.addEventListener('pointerleave', handlePointerLeave);
           window.addEventListener('resize', resizeCanvas);
           ScrollTrigger.addEventListener('refresh', measureSection);
